@@ -25,3 +25,20 @@
     @apply outline-2 outline-offset-2 outline-moss;
   }
 }
+
+/* cart drawer: slides in from the right, stays still for people who prefer less motion */
+.cart-drawer::backdrop {
+  background: rgb(43 33 24 / 0.4);
+}
+html:has(.cart-drawer[open]) {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cart-drawer[open] {
+    translate: 0;
+    transition: translate 0.25s ease-out;
+    @starting-style {
+      translate: 100%;
+    }
+  }
+}
