@@ -1,0 +1,27 @@
+@import 'tailwindcss';
+
+/* Design tokens: use as bg-oat, text-bark, border-line, font-display, ... */
+@theme {
+  --color-oat: #f5efe6;
+  --color-bark: #2b2118;
+  --color-moss: #3f5b3a;
+  --color-terracotta: #c8623a; /* accent only: too light for small body text on oat */
+  --color-line: #e2d8c8;
+
+  --font-display: 'Fraunces Variable', Georgia, serif;
+  --font-body: 'DM Sans Variable', system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-oat text-bark font-body antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-moss;
+  }
+}
