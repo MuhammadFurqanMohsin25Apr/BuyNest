@@ -4,8 +4,11 @@ import { Cart } from '../cart/cart.model.js';
 import { Product } from '../products/product.model.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { calcTotals } from '../../utils/pricing.js';
+import { expireCheckoutSession } from '../../utils/stripe.js';
 
 const CUSTOMER_CANCELLABLE = ['pending', 'processing'];
+// Stripe needs at least 30 minutes; the extra 5 leave time to open the payment page
+const RESERVATION_MS = 35 * 60 * 1000;
 
 const TRANSITIONS = {
   pending: ['processing', 'cancelled'],
@@ -61,8 +64,9 @@ export async function placeOrder(userId, { shippingAddress, paymentMethod }) {
     }
 
     const totals = calcTotals(items.reduce((sum, i) => sum + i.lineTotal, 0));
+    const expiresAt = paymentMethod === 'stripe' ? new Date(Date.now() + RESERVATION_MS) : undefined;
     const [order] = await Order.create(
-      [{ user: userId, items, shippingAddress, paymentMethod, ...totals, statusHistory: [{ status: 'pending' }] }],
+      [{ user: userId, items, shippingAddress, paymentMethod, expiresAt, ...totals, statusHistory: [{ status: 'pending' }] }],
       { session }
     );
 
@@ -125,8 +129,20 @@ async function cancelWithRestock(filter, from, session) {
   return order;
 }
 
+// after a cancel is committed, close any payment page that is still open
+async function closePaymentPage(order) {
+  if (order.paymentStatus === 'unpaid') await expireCheckoutSession(order.stripeSessionId);
+  return order;
+}
+
+// used by the webhook and the sweeper: does nothing if the order was paid or already cancelled
+export async function cancelUnpaidOrder(orderId) {
+  return inTransaction((session) =>
+    cancelWithRestock({ _id: orderId, paymentStatus: 'unpaid' }, ['pending'], session));
+}
+
 export async function cancelMyOrder(orderId, userId) {
-  return inTransaction(async (session) => {
+  const cancelled = await inTransaction(async (session) => {
     const filter = { _id: orderId, user: userId };
     const order = await cancelWithRestock(filter, CUSTOMER_CANCELLABLE, session);
     if (order) return order;
@@ -135,10 +151,11 @@ export async function cancelMyOrder(orderId, userId) {
     if (!existing) throw new ApiError(404, 'Order not found');
     throw new ApiError(409, `A ${existing.status} order cannot be cancelled`);
   });
+  return closePaymentPage(cancelled);
 }
 
 export async function updateStatus(orderId, to) {
-  return inTransaction(async (session) => {
+  const updated = await inTransaction(async (session) => {
     const current = await Order.findById(orderId).session(session);
     if (!current) throw new ApiError(404, 'Order not found');
     if (!TRANSITIONS[current.status].includes(to)) {
@@ -154,4 +171,5 @@ export async function updateStatus(orderId, to) {
     const extra = to === 'delivered' && current.paymentMethod === 'cod' ? { paymentStatus: 'paid' } : {};
     return changeStatus({ _id: orderId }, [current.status], to, session, extra);
   });
+  return to === 'cancelled' ? closePaymentPage(updated) : updated;
 }

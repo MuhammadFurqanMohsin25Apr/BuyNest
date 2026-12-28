@@ -12,6 +12,8 @@ import categoryRoutes from './modules/categories/category.routes.js';
 import productRoutes from './modules/products/product.routes.js';
 import cartRoutes from './modules/cart/cart.routes.js';
 import orderRoutes from './modules/orders/order.routes.js';
+import paymentRoutes from './modules/payments/payment.routes.js';
+import { webhook } from './modules/payments/payment.controller.js';
 const app = express();
 app.set('trust proxy', 1); // required behind Render's proxy for rate limiting + secure cookies
 
@@ -19,7 +21,8 @@ app.use(helmet());
 app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
 if (env.NODE_ENV !== 'test') app.use(morgan('dev'));
 
-// NOTE: the Stripe webhook route (later) must be mounted BEFORE this, with express.raw()
+// Stripe webhook must stay above express.json(): signature verification needs the raw bytes
+app.post('/api/payments/webhook', express.raw({ type: 'application/json' }), webhook);
 app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 app.use(mongoSanitize());
@@ -33,6 +36,7 @@ app.use('/api/categories', categoryRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/orders', orderRoutes);
+app.use('/api/payments', paymentRoutes);
 app.use(notFound);
 app.use(errorHandler);
 export default app;

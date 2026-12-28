@@ -48,6 +48,11 @@ const orderSchema = new mongoose.Schema(
     paymentMethod: { type: String, enum: PAYMENT_METHODS, required: true },
     paymentStatus: { type: String, enum: ['unpaid', 'paid', 'refund_due'], default: 'unpaid' },
     status: { type: String, enum: ORDER_STATUSES, default: 'pending' },
+    // online payments only: stock stays reserved until expiresAt
+    expiresAt: { type: Date },
+    paidAt: { type: Date },
+    stripeSessionId: { type: String },
+    stripePaymentIntentId: { type: String },
     statusHistory: [
       {
         _id: false,
@@ -58,11 +63,19 @@ const orderSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-    toJSON: { transform: (_d, ret) => { delete ret.__v; return ret; } },
+    toJSON: {
+      transform: (_d, ret) => {
+        delete ret.__v;
+        delete ret.stripeSessionId;
+        delete ret.stripePaymentIntentId;
+        return ret;
+      },
+    },
   }
 );
 
 orderSchema.index({ user: 1, createdAt: -1 });
 orderSchema.index({ status: 1, createdAt: -1 });
+orderSchema.index({ paymentStatus: 1, expiresAt: 1 });
 
 export const Order = mongoose.model('Order', orderSchema);

@@ -7,6 +7,8 @@ const schema = z.object({
     MONGO_URI: z.string().min(1),
     JWT_SECRET: z.string().min(16),
     CLIENT_URL: z.url(),
+    STRIPE_SECRET_KEY: z.string().startsWith('sk_'),
+    STRIPE_WEBHOOK_SECRET: z.string().startsWith('whsec_'),
     SEED_ADMIN_EMAIL: z.email().optional(),
     SEED_ADMIN_PASSWORD: z.string().min(8).optional(),
 });

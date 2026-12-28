@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ORDER_STATUSES } from './order.model.js';
+import { ORDER_STATUSES, PAYMENT_METHODS } from './order.model.js';
 
 const shippingAddress = z.object({
   fullName: z.string().trim().min(2).max(60),
@@ -13,7 +13,7 @@ const shippingAddress = z.object({
 // No items or prices here on purpose: the server builds the order from the saved cart.
 export const placeOrderSchema = z.object({
   shippingAddress,
-  paymentMethod: z.enum(['cod']), // 'stripe' is added with the payments module
+  paymentMethod: z.enum(PAYMENT_METHODS),
 });
 
 export const updateStatusSchema = z.object({
