@@ -1,4 +1,5 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
@@ -16,20 +17,27 @@ import uploadRoutes from './modules/uploads/upload.routes.js';
 import paymentRoutes from './modules/payments/payment.routes.js';
 import { webhook } from './modules/payments/payment.controller.js';
 const app = express();
-app.set('trust proxy', 1); // required behind Render's proxy for rate limiting + secure cookies
+app.set('trust proxy', env.TRUST_PROXY); // required behind Render's proxy for rate limiting
 
 app.use(helmet());
 app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
-if (env.NODE_ENV !== 'test') app.use(morgan('dev'));
+// 'combined' logs the client IP, which is how TRUST_PROXY gets checked on the live server
+if (env.NODE_ENV !== 'test') app.use(morgan(env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 
 // Stripe webhook must stay above express.json(): signature verification needs the raw bytes
 app.post('/api/payments/webhook', express.raw({ type: 'application/json' }), webhook);
 app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 app.use(mongoSanitize());
+// above the rate limit, so uptime pings never use up anyone's allowance
+app.get('/api/health', (req, res) => {
+  if (mongoose.connection.readyState !== 1) {
+    return res.status(503).json({ success: false, message: 'Database unavailable', errors: null });
+  }
+  res.json({ success: true, data: { status: 'ok' } });
+});
 app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 300 }));
 
-app.get('/api/health', (req, res) => res.json({ success: true, data: { status: 'ok' } }));
 
 // modules get mounted here as we build them:
 app.use('/api/auth', authRoutes);
