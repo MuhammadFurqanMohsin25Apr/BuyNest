@@ -13,3 +13,6 @@ export function sized(url, width) {
   }
   return url;
 }
+
+// lets the browser pick the smallest file that is still sharp on its screen
+export const srcSet = (url, widths) => widths.map((w) => `${sized(url, w)} ${w}w`).join(', ');

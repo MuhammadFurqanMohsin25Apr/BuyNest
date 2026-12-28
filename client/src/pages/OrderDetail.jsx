@@ -64,7 +64,7 @@ function Order({ id }) {
         {formatDate(order.createdAt)} · {STATUS_LABELS[order.status]} · {paymentLabel(order)}
       </p>
       {notice && <p role="status" className="mt-6 border-l-2 border-moss pl-4 text-lg">{notice}</p>}
-      {state?.payError && unpaidOnline && <p role="alert" className="mt-3 text-terracotta">{state.payError}</p>}
+      {state?.payError && unpaidOnline && <p role="alert" className="mt-3 text-rust">{state.payError}</p>}
 
       <div className="mt-6 flex flex-wrap items-center gap-4">
         {/* hidden while a fresh payment is being confirmed, so nobody pays twice */}
@@ -81,7 +81,7 @@ function Order({ id }) {
         {cancellable && confirmingCancel && (
           <>
             <span>Cancel {order.orderNumber}?</span>
-            <button type="button" disabled={cancel.isPending} onClick={() => cancel.mutate()} className="border border-terracotta px-3 py-1 text-terracotta hover:bg-terracotta hover:text-oat disabled:opacity-50">
+            <button type="button" disabled={cancel.isPending} onClick={() => cancel.mutate()} className="border border-terracotta px-3 py-1 text-rust hover:bg-rust hover:text-oat disabled:opacity-50">
               {cancel.isPending ? 'Cancelling…' : 'Yes, cancel it'}
             </button>
             <button type="button" className="underline underline-offset-4" onClick={() => setConfirmingCancel(false)}>
@@ -90,7 +90,7 @@ function Order({ id }) {
           </>
         )}
       </div>
-      {(pay.error || cancel.error) && <p role="alert" className="mt-3 text-terracotta">{(pay.error || cancel.error).message}</p>}
+      {(pay.error || cancel.error) && <p role="alert" className="mt-3 text-rust">{(pay.error || cancel.error).message}</p>}
 
       <div className="mt-10 grid gap-12 md:grid-cols-[3fr_2fr]">
         <section aria-label="Items">
@@ -126,7 +126,7 @@ function Order({ id }) {
           <ol className="mt-3 border-l border-line pl-4">
             {order.statusHistory.map((entry) => (
               <li key={`${entry.status}-${entry.at}`} className="py-1">
-                {STATUS_LABELS[entry.status]} <span className="text-sm text-bark/60">{formatDate(entry.at)}</span>
+                {STATUS_LABELS[entry.status]} <span className="text-sm text-bark/70">{formatDate(entry.at)}</span>
               </li>
             ))}
           </ol>

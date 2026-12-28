@@ -4,7 +4,7 @@ import CategoryMosaic from '../features/catalog/CategoryMosaic.jsx';
 import ProductGrid, { GridSkeleton } from '../features/catalog/ProductGrid.jsx';
 import { useProduct, useProducts } from '../features/catalog/useProducts.js';
 import { useTitle } from '../hooks/useTitle.js';
-import { sized } from '../lib/image.js';
+import { sized, srcSet } from '../lib/image.js';
 
 const HERO = 'everyday-backpack-18l';
 const HERO_SMALL = 'double-wall-glass-mugs-set-of-2';
@@ -40,8 +40,8 @@ export default function Home() {
 
         {/* two overlapping photos instead of one centred banner */}
         <div className="relative h-[420px] md:h-[600px]">
-          <HeroPhoto product={big} width={800} className="absolute right-0 top-0 h-full w-[76%]" />
-          <HeroPhoto product={small} width={500} className="absolute -bottom-8 left-0 h-[52%] w-[42%] border-8 border-oat" />
+          <HeroPhoto product={big} widths={[400, 600, 800]} sizes="(min-width: 768px) 38vw, 70vw" priority className="absolute right-0 top-0 h-full w-[76%]" />
+          <HeroPhoto product={small} widths={[250, 350, 500]} sizes="(min-width: 768px) 21vw, 40vw" className="absolute -bottom-8 left-0 h-[52%] w-[42%] border-8 border-oat" />
         </div>
       </section>
 
@@ -69,11 +69,18 @@ export default function Home() {
   );
 }
 
-function HeroPhoto({ product, width, className }) {
+function HeroPhoto({ product, widths, sizes, priority, className }) {
   if (!product) return <div className={`bg-line ${className}`} />;
   return (
     <Link to={`/product/${product.slug}`} className={`block ${className}`}>
-      <img src={sized(product.images[0], width)} alt={product.title} className="h-full w-full object-cover" />
+      <img
+        src={sized(product.images[0], widths.at(-1))}
+        srcSet={srcSet(product.images[0], widths)}
+        sizes={sizes}
+        fetchPriority={priority ? 'high' : undefined}
+        alt={product.title}
+        className="h-full w-full object-cover"
+      />
     </Link>
   );
 }

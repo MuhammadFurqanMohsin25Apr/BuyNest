@@ -16,7 +16,7 @@ export default function Layout() {
         Skip to content
       </a>
       <Header />
-      <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-5 py-12 sm:px-8">
+      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 px-5 py-12 outline-none sm:px-8">
         <Outlet />
       </main>
       <Footer />

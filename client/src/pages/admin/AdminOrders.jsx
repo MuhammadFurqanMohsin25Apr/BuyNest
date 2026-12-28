@@ -68,11 +68,11 @@ function OrderRow({ order }) {
         </span>
         <span className="text-sm">
           {order.user?.name ?? 'Deleted account'}
-          <span className="block text-bark/60">{order.user?.email}</span>
+          <span className="block text-bark/70">{order.user?.email}</span>
         </span>
         <span className="text-sm">
           {STATUS_LABELS[order.status]}
-          <span className={`block ${order.paymentStatus === 'refund_due' ? 'font-semibold text-terracotta' : 'text-bark/60'}`}>{paymentLabel(order)}</span>
+          <span className={`block ${order.paymentStatus === 'refund_due' ? 'font-semibold text-rust' : 'text-bark/70'}`}>{paymentLabel(order)}</span>
         </span>
         <span className="tabular-nums sm:text-right">{formatPrice(order.total)}</span>
       </div>
@@ -92,14 +92,14 @@ function OrderRow({ order }) {
             type="button"
             disabled={setStatus.isPending}
             onClick={() => run(to)}
-            className={`border px-3 py-1 text-sm disabled:opacity-40 ${to === 'cancelled' ? 'border-terracotta text-terracotta' : 'border-bark hover:bg-bark hover:text-oat'}`}
+            className={`border px-3 py-1 text-sm disabled:opacity-40 ${to === 'cancelled' ? 'border-terracotta text-rust' : 'border-bark hover:bg-bark hover:text-oat'}`}
           >
             {to === 'cancelled' && confirming ? 'Confirm cancel' : ACTIONS[to]}
           </button>
         ))}
         {confirming && <button type="button" className="text-sm underline" onClick={() => setConfirming(false)}>Keep it</button>}
       </div>
-      {setStatus.error && <p role="alert" className="mt-2 text-sm text-terracotta">{setStatus.error.message}</p>}
+      {setStatus.error && <p role="alert" className="mt-2 text-sm text-rust">{setStatus.error.message}</p>}
     </li>
   );
 }

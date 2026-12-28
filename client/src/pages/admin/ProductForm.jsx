@@ -88,7 +88,7 @@ function Form({ product, reload, reloading }) {
         <label className="block text-sm sm:col-span-2">
           Description
           <textarea rows={4} name="description" value={values.description} onChange={set('description')} className={box} />
-          {fieldError('description') && <span className="text-terracotta">{fieldError('description')}</span>}
+          {fieldError('description') && <span className="text-rust">{fieldError('description')}</span>}
         </label>
         <Field label="Price ($)" name="price" type="number" min="0" step="0.01" value={values.price} onChange={set('price')} error={fieldError('price')} />
         <Field label="Original price ($)" name="compareAtPrice" type="number" min="0" step="0.01" value={values.compareAtPrice} onChange={set('compareAtPrice')} hint="Only for a sale; leave empty otherwise" error={fieldError('compareAtPrice')} />
@@ -98,7 +98,7 @@ function Form({ product, reload, reloading }) {
             <option value="">Choose…</option>
             {categories.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
           </select>
-          {fieldError('category') && <span className="text-terracotta">{fieldError('category')}</span>}
+          {fieldError('category') && <span className="text-rust">{fieldError('category')}</span>}
         </label>
         <label className="flex items-center gap-2 self-end py-2 text-sm">
           <input type="checkbox" className="accent-moss" checked={values.isActive} onChange={set('isActive')} />
@@ -126,11 +126,11 @@ function Form({ product, reload, reloading }) {
         <button type="button" className="mt-3 text-sm underline underline-offset-4" onClick={() => setVariants([...variants, newVariant()])}>
           Add another option
         </button>
-        {otherErrors.map(([k, messages]) => <p key={k} className="mt-2 text-sm text-terracotta">{k}: {messages[0]}</p>)}
+        {otherErrors.map(([k, messages]) => <p key={k} className="mt-2 text-sm text-rust">{k}: {messages[0]}</p>)}
       </fieldset>
 
       {save.error && (
-        <div role="alert" className="text-terracotta">
+        <div role="alert" className="text-rust">
           <p>{save.error.message}</p>
           {save.error.status === 409 && product && (
             <button type="button" className="underline" disabled={reloading} onClick={() => reload()}>Reload the latest version</button>

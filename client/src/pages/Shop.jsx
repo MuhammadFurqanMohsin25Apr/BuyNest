@@ -74,7 +74,8 @@ export default function Shop() {
         )}
         {data?.products.length > 0 && (
           <>
-            <ProductGrid products={data.products} />
+            <h2 className="sr-only">Products</h2>
+            <ProductGrid products={data.products} priority={4} />
             <Pagination page={page} pages={data.meta.pages} hrefFor={(n) => `?${withChanges({ page: n })}`} />
           </>
         )}

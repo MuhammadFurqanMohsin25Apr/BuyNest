@@ -62,7 +62,7 @@ export default function Header() {
         </div>
       </div>
 
-      {logoutError && <p role="alert" className="px-5 pb-2 text-right text-sm text-terracotta">{logoutError}</p>}
+      {logoutError && <p role="alert" className="px-5 pb-2 text-right text-sm text-rust">{logoutError}</p>}
 
       <nav aria-label="Categories" className="hidden border-t border-line md:block">
         <ul className="mx-auto flex max-w-7xl flex-wrap justify-center gap-x-10 gap-y-1 px-8 py-2.5 text-sm">

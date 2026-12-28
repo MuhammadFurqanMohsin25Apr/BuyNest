@@ -15,7 +15,7 @@ export default function Field({ label, error, hint, className = '', ...input }) 
         {...input}
       />
       {note && (
-        <p id={`${id}-note`} className={`mt-1 text-sm ${error ? 'text-terracotta' : 'text-bark/60'}`}>
+        <p id={`${id}-note`} className={`mt-1 text-sm ${error ? 'text-rust' : 'text-bark/70'}`}>
           {note}
         </p>
       )}

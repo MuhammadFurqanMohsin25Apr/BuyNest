@@ -51,11 +51,11 @@ export default function AdminProducts() {
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" className="accent-moss" checked={lowStock} onChange={(e) => setParams(e.target.checked ? { lowStock: 'true' } : {})} />
           Low stock only
-          {data && <span className="text-terracotta">({data.meta.lowStockCount} to restock)</span>}
+          {data && <span className="text-rust">({data.meta.lowStockCount} to restock)</span>}
         </label>
       </div>
 
-      {visibility.error && <p role="alert" className="mt-4 text-terracotta">{visibility.error.message}</p>}
+      {visibility.error && <p role="alert" className="mt-4 text-rust">{visibility.error.message}</p>}
       {isPending && <p role="status" className="mt-6">Loading products…</p>}
       {error && <ErrorMessage error={error} onRetry={refetch} />}
       {data?.products.length === 0 && <p className="mt-6">No products match.</p>}
@@ -74,7 +74,7 @@ export default function AdminProducts() {
               </div>
               <ul className="flex flex-wrap gap-2 text-sm">
                 {p.variants.map((v) => (
-                  <li key={v.sku} className={`border px-2 py-0.5 ${v.stock <= data.meta.lowStockAt ? 'border-terracotta text-terracotta' : 'border-line'}`}>
+                  <li key={v.sku} className={`border px-2 py-0.5 ${v.stock <= data.meta.lowStockAt ? 'border-terracotta text-rust' : 'border-line'}`}>
                     {v.label}: {v.stock}
                   </li>
                 ))}

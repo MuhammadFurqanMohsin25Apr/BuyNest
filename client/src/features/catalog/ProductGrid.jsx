@@ -2,12 +2,12 @@ import ProductCard from './ProductCard.jsx';
 
 const GRID = 'grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4';
 
-export default function ProductGrid({ products }) {
+export default function ProductGrid({ products, priority = 0 }) {
   return (
     <ul className={GRID}>
-      {products.map((p) => (
+      {products.map((p, i) => (
         <li key={p._id}>
-          <ProductCard product={p} />
+          <ProductCard product={p} priority={i < priority} />
         </li>
       ))}
     </ul>

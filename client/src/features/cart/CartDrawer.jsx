@@ -42,7 +42,7 @@ export default function CartDrawer() {
               <button type="button" className="underline" onClick={() => refetch()}>Try again</button>
             </p>
           )}
-          {actionError && <p className="pt-4 text-sm text-terracotta" role="alert">{actionError.message}</p>}
+          {actionError && <p className="pt-4 text-sm text-rust" role="alert">{actionError.message}</p>}
           {!cart && !error && <CartSkeleton />}
           {cart?.items.length === 0 && (
             <div className="py-10">

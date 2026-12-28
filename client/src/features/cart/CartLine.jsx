@@ -23,7 +23,7 @@ export default function CartLine({ line, busy, onQty, onRemove, onNavigate }) {
           <span className="shrink-0 tabular-nums">{formatPrice(line.lineTotal)}</span>
         </div>
         <p className="mt-1 text-sm text-bark/70">{line.variantLabel}</p>
-        {line.problem && <p className="mt-1 text-sm text-terracotta">{PROBLEMS[line.problem](stock)}</p>}
+        {line.problem && <p className="mt-1 text-sm text-rust">{PROBLEMS[line.problem](stock)}</p>}
 
         <div className="mt-3 flex items-center justify-between">
           <div className="flex items-center border border-line">

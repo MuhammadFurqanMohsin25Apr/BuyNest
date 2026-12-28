@@ -52,7 +52,7 @@ export default function Checkout() {
       <div>
         <h1 className="text-4xl">Checkout</h1>
         <p className="mt-4">Your cart is empty.</p>
-        {place.error && <p role="alert" className="mt-2 text-terracotta">{place.error.message}</p>}
+        {place.error && <p role="alert" className="mt-2 text-rust">{place.error.message}</p>}
         <Link to="/shop" className="mt-4 inline-block underline underline-offset-4">Go to the shop</Link>
       </div>
     );
@@ -100,8 +100,8 @@ export default function Checkout() {
             </div>
           </fieldset>
 
-          {place.error && !place.error.errors && <p role="alert" className="mt-4 text-terracotta">{place.error.message}</p>}
-          {blocked && <p role="alert" className="mt-4 text-terracotta">Fix the marked items in your order first.</p>}
+          {place.error && !place.error.errors && <p role="alert" className="mt-4 text-rust">{place.error.message}</p>}
+          {blocked && <p role="alert" className="mt-4 text-rust">Fix the marked items in your order first.</p>}
           <button
             type="submit"
             disabled={place.isPending || busy || blocked}
@@ -113,7 +113,7 @@ export default function Checkout() {
 
         <section aria-label="Order summary" className="md:border-l md:border-line md:pl-10">
           <h2 className="text-2xl">Your order</h2>
-          {actionError && <p role="alert" className="mt-2 text-sm text-terracotta">{actionError.message}</p>}
+          {actionError && <p role="alert" className="mt-2 text-sm text-rust">{actionError.message}</p>}
           <ul>
             {cart.items.map((line) => (
               <CartLine key={`${line.productId}:${line.sku}`} line={line} busy={busy || place.isPending} onQty={setQty.mutate} onRemove={remove.mutate} />

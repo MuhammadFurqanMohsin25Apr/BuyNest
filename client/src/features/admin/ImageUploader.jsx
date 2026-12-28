@@ -29,7 +29,7 @@ export default function ImageUploader({ images, onChange, onBusy, error }) {
   return (
     <fieldset>
       <legend className="font-display text-xl">Photos</legend>
-      <p className="text-sm text-bark/60">The first is the main photo, the second shows on hover. Up to {MAX_IMAGES}.</p>
+      <p className="text-sm text-bark/70">The first is the main photo, the second shows on hover. Up to {MAX_IMAGES}.</p>
       <ul className="mt-3 flex flex-wrap gap-4">
         {images.map((url, i) => (
           <li key={url} className="w-28">
@@ -57,7 +57,7 @@ export default function ImageUploader({ images, onChange, onBusy, error }) {
           </li>
         )}
       </ul>
-      {(problem || error) && <p role="alert" className="mt-2 text-sm text-terracotta">{problem || error}</p>}
+      {(problem || error) && <p role="alert" className="mt-2 text-sm text-rust">{problem || error}</p>}
     </fieldset>
   );
 }

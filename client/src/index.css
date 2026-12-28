@@ -6,6 +6,7 @@
   --color-bark: #2b2118;
   --color-moss: #3f5b3a;
   --color-terracotta: #c8623a; /* accent only: too light for small body text on oat */
+  --color-rust: #a34a27; /* terracotta for normal-size text */
   --color-line: #e2d8c8;
 
   --font-display: 'Young Serif', Georgia, serif;

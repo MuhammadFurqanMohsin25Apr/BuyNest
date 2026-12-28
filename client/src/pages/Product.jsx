@@ -6,7 +6,7 @@ import Price from '../features/catalog/Price.jsx';
 import ProductGrid from '../features/catalog/ProductGrid.jsx';
 import { useProduct } from '../features/catalog/useProducts.js';
 import { useTitle } from '../hooks/useTitle.js';
-import { sized } from '../lib/image.js';
+import { sized, srcSet } from '../lib/image.js';
 import { useAuthStore } from '../stores/authStore.js';
 import { MAX_QTY } from '../stores/guestCartStore.js';
 import { useUiStore } from '../stores/uiStore.js';
@@ -79,6 +79,9 @@ function ProductDetail({ product }) {
         )}
         <img
           src={sized(product.images[image], 900)}
+          srcSet={srcSet(product.images[image], [400, 600, 900])}
+          sizes="(min-width: 768px) 55vw, 100vw"
+          fetchPriority="high"
           alt={product.title}
           className="aspect-[9/11] min-w-0 flex-1 bg-line object-cover"
         />
@@ -111,7 +114,7 @@ function ProductDetail({ product }) {
           </div>
         </fieldset>
         {variant.stock > 0 && variant.stock <= 5 && (
-          <p className="mt-3 text-sm text-terracotta">Only {variant.stock} left</p>
+          <p className="mt-3 text-sm text-rust">Only {variant.stock} left</p>
         )}
 
         <div className="mt-6 flex gap-3">
@@ -137,7 +140,7 @@ function ProductDetail({ product }) {
             {label}
           </button>
         </div>
-        {add.error && <p role="alert" className="mt-3 text-sm text-terracotta">{add.error.message}</p>}
+        {add.error && <p role="alert" className="mt-3 text-sm text-rust">{add.error.message}</p>}
 
         <p className="mt-8 border-t border-line pt-4 text-sm">
           Free shipping over $50, otherwise a flat $4.99. Cash on delivery or card.
