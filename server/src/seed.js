@@ -7,6 +7,7 @@ import { User } from './modules/users/user.model.js';
 import { Category } from './modules/categories/category.model.js';
 import { Product } from './modules/products/product.model.js';
 import { categories, products } from './seedData.js';
+import { photoUrls } from './seedPhotos.js';
 
 if (env.NODE_ENV === 'production') {
   console.error('Refusing to seed in production');
@@ -32,8 +33,7 @@ await Product.insertMany(
       description: p.desc,
       price: p.price * 100,
       compareAtPrice: p.was ? p.was * 100 : undefined,
-      // placeholder photos: replace with real product photography later
-      images: [1, 2].map((n) => `https://picsum.photos/seed/${s}-${n}/900/1100`),
+      images: photoUrls(s),
       category: catId[p.cat],
       variants: p.variants.map((v) => ({ sku: `${s}-${slug(v.label)}`, label: v.label, stock: v.stock })),
       ratingAvg: +(3.8 + Math.random() * 1.1).toFixed(1),
