@@ -9,5 +9,6 @@ export const setQty = asyncHandler(async (req, res) => send(res, await svc.setQt
 export const remove = asyncHandler(async (req, res) =>
   send(res, await svc.removeItem(req.user._id, req.params.productId, req.params.sku)));
 export const clear = asyncHandler(async (req, res) => send(res, await svc.clearCart(req.user._id)));
+export const preview = asyncHandler(async (req, res) => send(res, await svc.previewCart(req.body.items)));
 export const merge = asyncHandler(async (req, res) =>
   send(res, await svc.mergeGuestItems(req.user._id, req.body.items)));

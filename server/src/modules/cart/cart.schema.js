@@ -18,3 +18,5 @@ export const setQtySchema = z.object({
 export const mergeSchema = z.object({
   items: z.array(addItemSchema).max(30),
 });
+
+export const previewSchema = mergeSchema;

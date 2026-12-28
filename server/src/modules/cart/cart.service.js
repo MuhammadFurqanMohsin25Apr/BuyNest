@@ -31,16 +31,16 @@ function addToCart(cart, productId, sku, qty, stock) {
   else cart.items.push({ product: productId, sku, qty: finalQty });
 }
 
-// Turns a cart into what the frontend shows. Prices come from the DB, never from the client.
-export async function buildCartView(cart) {
-  const ids = cart.items.map((i) => i.product);
+// Looks up current title, price and stock for each item. Nothing here comes from the client.
+async function priceItems(items) {
+  const ids = items.map((i) => i.product);
   const products = await Product.find({ _id: { $in: ids }, isActive: true })
     .select('title slug price compareAtPrice images variants');
   const byId = new Map(products.map((p) => [p._id.toString(), p]));
 
   const lines = [];
   const dead = [];
-  for (const item of cart.items) {
+  for (const item of items) {
     const p = byId.get(item.product.toString());
     const v = p?.variants.find((x) => x.sku === item.sku);
     if (!p || !v) { dead.push(item); continue; }
@@ -60,19 +60,43 @@ export async function buildCartView(cart) {
     });
   }
 
+  return { lines, dead };
+}
+
+function toView(lines, removedCount) {
+  const subtotal = lines.reduce((sum, l) => sum + l.lineTotal, 0);
+  return {
+    items: lines,
+    itemCount: lines.reduce((n, l) => n + l.qty, 0),
+    removedCount,
+    ...calcTotals(subtotal),
+  };
+}
+
+// Turns a saved cart into what the frontend shows.
+export async function buildCartView(cart) {
+  const { lines, dead } = await priceItems(cart.items);
+
   // products that were deleted or deactivated are removed from the cart for good
   if (dead.length) {
     cart.items = cart.items.filter((i) => !dead.includes(i));
     await cart.save();
   }
 
-  const subtotal = lines.reduce((sum, l) => sum + l.lineTotal, 0);
-  return {
-    items: lines,
-    itemCount: lines.reduce((n, l) => n + l.qty, 0),
-    removedCount: dead.length,
-    ...calcTotals(subtotal),
-  };
+  return toView(lines, dead.length);
+}
+
+// Guest cart: the same view as a logged-in cart, without saving anything.
+export async function previewCart(items) {
+  const unique = new Map(); // the same variant sent twice becomes one line
+  for (const { productId, sku, qty } of items) {
+    const key = `${productId}:${sku}`;
+    const total = Math.min((unique.get(key)?.qty ?? 0) + qty, MAX_QTY);
+    unique.set(key, { product: productId, sku, qty: total });
+  }
+  const { lines, dead } = await priceItems([...unique.values()]);
+  // tell the browser which items to drop from localStorage
+  return { ...toView(lines, dead.length), removed: dead.map((i) => ({ productId: i.product, sku: i.sku })) };
 }
 
 export async function getCartView(userId) {
