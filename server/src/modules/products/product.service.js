@@ -61,17 +61,52 @@ async function assertCategory(id) {
   if (!(await Category.exists({ _id: id }))) throw new ApiError(400, 'Category does not exist');
 }
 
-export async function createProduct(data) {
+export async function createProduct({ compareAtPrice, ...rest }) {
+  // "no sale" arrives as null, which the model's validator would reject: leave the field out instead
+  const data = compareAtPrice ? { ...rest, compareAtPrice } : rest;
   await assertCategory(data.category);
   const slug = await uniqueSlug(Product, data.title);
   return Product.create({ ...data, slug });
 }
 
-export async function updateProduct(id, data) {
+export async function updateProduct(id, { updatedAt, ...data }) {
   if (data.category) await assertCategory(data.category);
-  const product = await Product.findByIdAndUpdate(id, data, { new: true, runValidators: true });
-  if (!product) throw new ApiError(404, 'Product not found');
+  // every order changes stock and therefore updatedAt, so an out-of-date form matches nothing
+  const filter = updatedAt ? { _id: id, updatedAt } : { _id: id };
+  const { compareAtPrice, ...rest } = data;
+  let changes = data;
+  if (compareAtPrice === null) changes = { ...rest, $unset: { compareAtPrice: 1 } }; // the sale is over
+  const product = await Product.findOneAndUpdate(filter, changes, { returnDocument: 'after', runValidators: true });
+  if (!product) {
+    if (updatedAt && (await Product.exists({ _id: id }))) {
+      throw new ApiError(409, 'This product changed since you opened it (an order or another edit). Reload and try again.');
+    }
+    throw new ApiError(404, 'Product not found');
+  }
   return product; // slug is not regenerated, so existing links keep working
+}
+
+export const LOW_STOCK = 5;
+
+// The admin list includes hidden products, which the public list never shows.
+export async function listAllProducts({ search, lowStock, page, limit }) {
+  const filter = {};
+  // a partial, case-insensitive title match; the input is escaped so it cannot act as a pattern
+  if (search) filter.title = { $regex: search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
+  if (lowStock) filter['variants.stock'] = { $lte: LOW_STOCK };
+
+  const [products, total, lowStockCount] = await Promise.all([
+    Product.find(filter).sort({ title: 1, _id: 1 }).skip((page - 1) * limit).limit(limit).populate('category', 'name'),
+    Product.countDocuments(filter),
+    Product.countDocuments({ isActive: true, 'variants.stock': { $lte: LOW_STOCK } }),
+  ]);
+  return { products, meta: { page, limit, total, pages: Math.ceil(total / limit), lowStockCount, lowStockAt: LOW_STOCK } };
+}
+
+export async function getProductById(id) {
+  const product = await Product.findById(id);
+  if (!product) throw new ApiError(404, 'Product not found');
+  return product;
 }
 
 export async function deactivateProduct(id) {
