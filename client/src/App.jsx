@@ -4,6 +4,8 @@ import RequireAuth from './components/routing/RequireAuth.jsx';
 import ComingSoon from './pages/ComingSoon.jsx';
 import Home from './pages/Home.jsx';
 import NotFound from './pages/NotFound.jsx';
+import Product from './pages/Product.jsx';
+import Shop from './pages/Shop.jsx';
 
 const soon = (title) => <ComingSoon title={title} />;
 
@@ -12,8 +14,8 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Home />} />
-        <Route path="shop" element={soon('Shop')} />
-        <Route path="product/:slug" element={soon('Product')} />
+        <Route path="shop" element={<Shop />} />
+        <Route path="product/:slug" element={<Product />} />
         <Route path="login" element={soon('Log in')} />
         <Route path="register" element={soon('Create account')} />
 

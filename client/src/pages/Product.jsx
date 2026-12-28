@@ -1,0 +1,161 @@
+import { useState } from 'react';
+import { Link, useParams } from 'react-router';
+import ErrorMessage from '../components/ui/ErrorMessage.jsx';
+import { useCart } from '../features/cart/useCart.js';
+import Price from '../features/catalog/Price.jsx';
+import ProductGrid from '../features/catalog/ProductGrid.jsx';
+import { useProduct } from '../features/catalog/useProducts.js';
+import { useTitle } from '../hooks/useTitle.js';
+import { sized } from '../lib/image.js';
+import { useAuthStore } from '../stores/authStore.js';
+import { MAX_QTY } from '../stores/guestCartStore.js';
+import { useUiStore } from '../stores/uiStore.js';
+import NotFound from './NotFound.jsx';
+
+export default function Product() {
+  const { slug } = useParams();
+  const { data, error, isPending, refetch } = useProduct(slug);
+  useTitle(data?.product.title);
+
+  if (isPending) return <ProductSkeleton />;
+  if (error?.status === 404) return <NotFound />;
+  if (error) return <ErrorMessage error={error} onRetry={refetch} />;
+
+  const { product, related } = data;
+  return (
+    <>
+      {/* the key resets gallery, variant and quantity when moving to another product */}
+      <ProductDetail key={product._id} product={product} />
+      {related.length > 0 && (
+        <section className="mt-24 border-t border-line pt-10">
+          <h2 className="mb-8 text-3xl">More from {product.category.name}</h2>
+          <ProductGrid products={related} />
+        </section>
+      )}
+    </>
+  );
+}
+
+function ProductDetail({ product }) {
+  const [image, setImage] = useState(0);
+  const [sku, setSku] = useState(() => (product.variants.find((v) => v.stock > 0) ?? product.variants[0]).sku);
+  const [qty, setQty] = useState(1);
+  const { cart, add } = useCart();
+  const openCart = useUiStore((s) => s.openCart);
+  const checkingSession = useAuthStore((s) => s.status === 'loading');
+
+  const variant = product.variants.find((v) => v.sku === sku);
+  const inCart = cart?.items.find((i) => i.productId === product._id && i.sku === sku)?.qty ?? 0;
+  const room = Math.max(0, Math.min(MAX_QTY, variant.stock) - inCart); // how many more can be added
+  const chosenQty = Math.min(qty, Math.max(room, 1));
+
+  const addToCart = () =>
+    add.mutate({ productId: product._id, sku, qty: chosenQty }, { onSuccess: () => { setQty(1); openCart(); } });
+
+  let label = 'Add to cart';
+  if (variant.stock === 0) label = 'Sold out';
+  else if (room === 0) label = 'All available are in your cart';
+  else if (add.isPending) label = 'Adding…';
+
+  return (
+    <article className="grid gap-10 md:grid-cols-[3fr_2fr]">
+      <div className="flex flex-col-reverse gap-3 sm:flex-row">
+        {product.images.length > 1 && (
+          <ul className="flex gap-3 sm:w-20 sm:flex-col">
+            {product.images.map((src, i) => (
+              <li key={src}>
+                <button
+                  type="button"
+                  onClick={() => setImage(i)}
+                  aria-label={`Show photo ${i + 1}`}
+                  aria-pressed={image === i}
+                  className={`block w-16 border sm:w-20 ${image === i ? 'border-bark' : 'border-transparent'}`}
+                >
+                  <img src={sized(src, 160)} alt="" className="aspect-[9/11] object-cover" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <img
+          src={sized(product.images[image], 900)}
+          alt={product.title}
+          className="aspect-[9/11] min-w-0 flex-1 bg-line object-cover"
+        />
+      </div>
+
+      <div className="md:pt-4">
+        <Link to={`/shop?category=${product.category.slug}`} className="text-sm text-moss hover:underline">
+          {product.category.name}
+        </Link>
+        <h1 className="mt-2 text-4xl leading-tight">{product.title}</h1>
+        <p className="mt-3 text-2xl">
+          <Price price={product.price} compareAtPrice={product.compareAtPrice} />
+        </p>
+        <p className="mt-6 max-w-prose leading-relaxed">{product.description}</p>
+
+        <fieldset className="mt-8">
+          <legend className="text-sm">Option: {variant.label}</legend>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {product.variants.map((v) => (
+              <label
+                key={v.sku}
+                className={`cursor-pointer border px-4 py-2 has-focus-visible:outline-2 has-focus-visible:outline-moss ${
+                  v.sku === sku ? 'border-bark bg-bark text-oat' : 'border-line hover:border-bark'
+                } ${v.stock === 0 ? 'line-through opacity-50' : ''}`}
+              >
+                <input type="radio" name="variant" value={v.sku} checked={v.sku === sku} onChange={() => setSku(v.sku)} className="sr-only" />
+                {v.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        {variant.stock > 0 && variant.stock <= 5 && (
+          <p className="mt-3 text-sm text-terracotta">Only {variant.stock} left</p>
+        )}
+
+        <div className="mt-6 flex gap-3">
+          <label>
+            <span className="sr-only">Quantity</span>
+            <select
+              value={chosenQty}
+              onChange={(e) => setQty(Number(e.target.value))}
+              disabled={room === 0}
+              className="h-full border border-line bg-transparent px-3 disabled:opacity-40"
+            >
+              {Array.from({ length: Math.max(room, 1) }, (_, i) => i + 1).map((n) => (
+                <option key={n}>{n}</option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            onClick={addToCart}
+            disabled={room === 0 || add.isPending || checkingSession}
+            className="flex-1 bg-moss py-3 text-oat hover:bg-bark disabled:opacity-50 disabled:hover:bg-moss"
+          >
+            {label}
+          </button>
+        </div>
+        {add.error && <p role="alert" className="mt-3 text-sm text-terracotta">{add.error.message}</p>}
+
+        <p className="mt-8 border-t border-line pt-4 text-sm">
+          Free shipping over $50, otherwise a flat $4.99. Cash on delivery or card.
+        </p>
+      </div>
+    </article>
+  );
+}
+
+function ProductSkeleton() {
+  return (
+    <div className="grid animate-pulse gap-10 md:grid-cols-[3fr_2fr]" role="status" aria-label="Loading product">
+      <div className="aspect-[9/11] bg-line" />
+      <div className="space-y-4 pt-4">
+        <div className="h-9 w-3/4 bg-line" />
+        <div className="h-6 w-1/4 bg-line" />
+        <div className="h-24 bg-line" />
+      </div>
+    </div>
+  );
+}

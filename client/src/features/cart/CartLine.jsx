@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { sized } from '../../lib/image.js';
 import { formatPrice } from '../../lib/money.js';
 import { MAX_QTY } from '../../stores/guestCartStore.js';
 
@@ -13,7 +14,7 @@ export default function CartLine({ line, busy, onQty, onRemove, onNavigate }) {
 
   return (
     <li className="flex gap-4 border-b border-line py-4">
-      <img src={line.image} alt="" className="aspect-[9/11] w-20 shrink-0 bg-line object-cover" />
+      <img src={sized(line.image, 160)} alt="" className="aspect-[9/11] w-20 shrink-0 bg-line object-cover" />
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-3">
           <Link to={`/product/${line.slug}`} onClick={onNavigate} className="font-display leading-snug hover:underline">
