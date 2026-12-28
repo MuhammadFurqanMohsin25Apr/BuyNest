@@ -11,6 +11,7 @@ import authRoutes from './modules/auth/auth.routes.js';
 import categoryRoutes from './modules/categories/category.routes.js';
 import productRoutes from './modules/products/product.routes.js';
 import cartRoutes from './modules/cart/cart.routes.js';
+import orderRoutes from './modules/orders/order.routes.js';
 const app = express();
 app.set('trust proxy', 1); // required behind Render's proxy for rate limiting + secure cookies
 
@@ -31,6 +32,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/cart', cartRoutes);
+app.use('/api/orders', orderRoutes);
 app.use(notFound);
 app.use(errorHandler);
 export default app;
