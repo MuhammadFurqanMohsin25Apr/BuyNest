@@ -3,6 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router';
 import ErrorMessage from '../components/ui/ErrorMessage.jsx';
 import { formatDate, paymentLabel, STATUS_LABELS } from '../features/orders/labels.js';
+import OrderProgress from '../features/orders/OrderProgress.jsx';
 import { createPaymentUrl, useCancelOrder, useOrder } from '../features/orders/useOrders.js';
 import { useTitle } from '../hooks/useTitle.js';
 import { sized } from '../lib/image.js';
@@ -63,13 +64,14 @@ function Order({ id }) {
       <p className="mt-2 text-sm">
         {formatDate(order.createdAt)} · {STATUS_LABELS[order.status]} · {paymentLabel(order)}
       </p>
+      <OrderProgress order={order} />
       {notice && <p role="status" className="mt-6 border-l-2 border-moss pl-4 text-lg">{notice}</p>}
       {state?.payError && unpaidOnline && <p role="alert" className="mt-3 text-rust">{state.payError}</p>}
 
       <div className="mt-6 flex flex-wrap items-center gap-4">
         {/* hidden while a fresh payment is being confirmed, so nobody pays twice */}
         {unpaidOnline && returned !== 'success' && (
-          <button type="button" onClick={() => pay.mutate()} disabled={pay.isPending || pay.isSuccess} className="bg-moss px-6 py-3 font-semibold text-oat hover:bg-bark disabled:opacity-50">
+          <button type="button" onClick={() => pay.mutate()} disabled={pay.isPending || pay.isSuccess} className="btn btn-primary px-6 py-3">
             {pay.isPending || pay.isSuccess ? 'Opening payment…' : 'Pay now'}
           </button>
         )}
@@ -81,7 +83,7 @@ function Order({ id }) {
         {cancellable && confirmingCancel && (
           <>
             <span>Cancel {order.orderNumber}?</span>
-            <button type="button" disabled={cancel.isPending} onClick={() => cancel.mutate()} className="border border-terracotta px-3 py-1 text-rust hover:bg-rust hover:text-oat disabled:opacity-50">
+            <button type="button" disabled={cancel.isPending} onClick={() => cancel.mutate()} className="btn border-rust py-1 text-rust hover:bg-rust hover:text-oat disabled:opacity-50">
               {cancel.isPending ? 'Cancelling…' : 'Yes, cancel it'}
             </button>
             <button type="button" className="underline underline-offset-4" onClick={() => setConfirmingCancel(false)}>

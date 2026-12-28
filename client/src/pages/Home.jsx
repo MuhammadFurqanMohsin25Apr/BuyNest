@@ -29,7 +29,7 @@ export default function Home() {
             bag that takes the laptop and the groceries.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-7">
-            <Link to="/shop" className="bg-moss px-8 py-4 font-semibold text-oat hover:bg-bark">
+            <Link to="/shop" className="btn btn-primary px-8 py-4">
               Shop the collection
             </Link>
             <Link to="/shop?category=home-and-kitchen" className="border-b border-bark pb-0.5 font-medium hover:text-moss">

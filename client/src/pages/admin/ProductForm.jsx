@@ -10,7 +10,7 @@ import NotFound from '../NotFound.jsx';
 
 const slugify = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const toCents = (dollars) => Math.round(Number(dollars) * 100);
-const toDollars = (cents) => (cents ? (cents / 100).toFixed(2) : '');
+const toDollars = (cents) => (cents ? String(cents / 100) : '');
 let rowId = 0;
 const newVariant = () => ({ key: `new-${++rowId}`, sku: '', label: '', stock: '0' });
 
@@ -90,11 +90,11 @@ function Form({ product, reload, reloading }) {
           <textarea rows={4} name="description" value={values.description} onChange={set('description')} className={box} />
           {fieldError('description') && <span className="text-rust">{fieldError('description')}</span>}
         </label>
-        <Field label="Price ($)" name="price" type="number" min="0" step="0.01" value={values.price} onChange={set('price')} error={fieldError('price')} />
-        <Field label="Original price ($)" name="compareAtPrice" type="number" min="0" step="0.01" value={values.compareAtPrice} onChange={set('compareAtPrice')} hint="Only for a sale; leave empty otherwise" error={fieldError('compareAtPrice')} />
+        <Field label="Price (Rs)" name="price" type="number" min="0" step="1" value={values.price} onChange={set('price')} error={fieldError('price')} />
+        <Field label="Original price (Rs)" name="compareAtPrice" type="number" min="0" step="1" value={values.compareAtPrice} onChange={set('compareAtPrice')} hint="Only for a sale; leave empty otherwise" error={fieldError('compareAtPrice')} />
         <label className="block text-sm">
           Category
-          <select name="category" value={values.category} onChange={set('category')} className={box}>
+          <select name="category" value={values.category} onChange={set('category')} className={`${box} select`}>
             <option value="">Choose…</option>
             {categories.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
           </select>
@@ -137,7 +137,7 @@ function Form({ product, reload, reloading }) {
           )}
         </div>
       )}
-      <button type="submit" disabled={save.isPending || uploading} className="bg-moss px-8 py-3 font-semibold text-oat hover:bg-bark disabled:opacity-50">
+      <button type="submit" disabled={save.isPending || uploading} className="btn btn-primary px-8 py-3">
         {save.isPending ? 'Saving…' : uploading ? 'Waiting for photos…' : 'Save product'}
       </button>
     </form>

@@ -26,7 +26,7 @@ export default function CartLine({ line, busy, onQty, onRemove, onNavigate }) {
         {line.problem && <p className="mt-1 text-sm text-rust">{PROBLEMS[line.problem](stock)}</p>}
 
         <div className="mt-3 flex items-center justify-between">
-          <div className="flex items-center border border-line">
+          <div className="flex items-center overflow-hidden rounded-md border border-line">
             <button
               type="button"
               className={stepper}

@@ -24,7 +24,7 @@ export default function AdminOrders() {
         <h1 className="text-3xl">Orders</h1>
         <label className="text-sm">
           Status{' '}
-          <select value={status} onChange={(e) => setParams(e.target.value ? { status: e.target.value } : {})} className="border border-line bg-transparent px-3 py-2">
+          <select value={status} onChange={(e) => setParams(e.target.value ? { status: e.target.value } : {})} className="select min-w-48">
             <option value="">All</option>
             {Object.entries(STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
@@ -92,7 +92,7 @@ function OrderRow({ order }) {
             type="button"
             disabled={setStatus.isPending}
             onClick={() => run(to)}
-            className={`border px-3 py-1 text-sm disabled:opacity-40 ${to === 'cancelled' ? 'border-terracotta text-rust' : 'border-bark hover:bg-bark hover:text-oat'}`}
+            className={`btn py-1 text-sm ${to === 'cancelled' ? 'border-rust text-rust hover:bg-rust hover:text-oat disabled:opacity-40' : 'btn-outline'}`}
           >
             {to === 'cancelled' && confirming ? 'Confirm cancel' : ACTIONS[to]}
           </button>

@@ -17,7 +17,7 @@ export default class ErrorBoundary extends Component {
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="mt-6 border border-bark px-5 py-2 hover:bg-bark hover:text-oat"
+          className="btn btn-outline mt-6"
         >
           Reload
         </button>

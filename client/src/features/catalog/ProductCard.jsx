@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { sized, srcSet } from '../../lib/image.js';
 import Price from './Price.jsx';
+import QuickAdd from './QuickAdd.jsx';
 
 const WIDTHS = [240, 360, 480, 600];
 const SIZES = '(min-width: 1280px) 290px, (min-width: 1024px) 23vw, (min-width: 768px) 31vw, 46vw';
@@ -10,8 +11,11 @@ export default function ProductCard({ product, priority = false }) {
   const [first, second] = product.images;
   const soldOut = product.inStock === false;
 
+  const off = product.compareAtPrice > product.price ? Math.round((1 - product.price / product.compareAtPrice) * 100) : 0;
+
   return (
-    <Link to={`/product/${product.slug}`} className="group block">
+    <div className="flex h-full flex-col">
+    <Link to={`/product/${product.slug}`} className="group block flex-1">
       <div className="relative aspect-[9/11] overflow-hidden bg-line">
         <img
           src={sized(first, 600)}
@@ -31,12 +35,7 @@ export default function ProductCard({ product, priority = false }) {
             className="absolute inset-0 hidden h-full [@media(hover:hover)]:block w-full object-cover opacity-0 transition duration-500 group-hover:opacity-100 group-focus-visible:opacity-100 motion-safe:group-hover:scale-105"
           />
         )}
-        <span
-          aria-hidden="true"
-          className="absolute inset-x-3 bottom-3 hidden translate-y-2 bg-oat py-2 text-center text-sm font-semibold opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100 md:block"
-        >
-          View details
-        </span>
+        {off > 0 && <span className="absolute left-0 top-3 bg-rust px-2 py-0.5 text-xs font-semibold text-oat">{off}% off</span>}
         {soldOut && <span className="absolute bottom-0 left-0 bg-oat px-3 py-1 text-sm">Sold out</span>}
       </div>
       {product.category?.name && (
@@ -47,5 +46,7 @@ export default function ProductCard({ product, priority = false }) {
         <Price price={product.price} compareAtPrice={product.compareAtPrice} />
       </p>
     </Link>
+    <QuickAdd product={product} />
+    </div>
   );
 }

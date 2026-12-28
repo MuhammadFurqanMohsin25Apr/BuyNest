@@ -5,7 +5,7 @@ import { env } from '../../config/env.js';
 import { stripe, expireCheckoutSession } from '../../utils/stripe.js';
 import { ApiError } from '../../utils/ApiError.js';
 
-const CURRENCY = 'usd';
+const CURRENCY = 'pkr';
 const STRIPE_MIN_SESSION_SECONDS = 30 * 60; // Stripe rejects sessions shorter than this
 
 function sessionParams(order, email) {

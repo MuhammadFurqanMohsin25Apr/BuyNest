@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { useCart } from '../../features/cart/useCart.js';
 import { useCategories } from '../../features/catalog/useCategories.js';
+import { FREE_SHIPPING_OVER, formatPrice } from '../../lib/money.js';
 import { useAuthStore } from '../../stores/authStore.js';
 import { useUiStore } from '../../stores/uiStore.js';
+import HeaderSearch from './HeaderSearch.jsx';
 
 export default function Header() {
   const { user, logout } = useAuthStore();
@@ -30,34 +32,29 @@ export default function Header() {
   ) : (
     <Link to="/login" className="hover:underline">Log in</Link>
   );
-  const search = (
-    <Link to="/shop" state={{ focusSearch: true }} className="hover:underline">Search</Link>
-  );
-
   return (
     <header className="border-b border-line">
-      <p className="bg-moss px-4 py-1.5 text-center text-sm text-oat">Free shipping on orders over $50</p>
+      <p className="bg-moss px-4 py-1.5 text-center text-sm text-oat">Free delivery on orders over {formatPrice(FREE_SHIPPING_OVER)} · Cash on delivery available</p>
 
-      {/* equal side columns keep the logo in the true centre */}
-      <div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-5 py-5 sm:px-8">
-        <div className="flex items-center gap-6">
-          <button
-            type="button"
-            className="md:hidden"
-            aria-expanded={menuOpen}
-            aria-controls="mobile-menu"
-            onClick={() => setMenuKey(menuOpen ? null : location.key)}
-          >
-            {menuOpen ? 'Close' : 'Menu'}
-          </button>
-          <Link to="/shop" className="hidden hover:underline md:block">Shop all</Link>
-          <span className="hidden md:block">{search}</span>
-        </div>
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 gap-y-3 px-5 py-4 sm:px-8">
+        <button
+          type="button"
+          className="md:hidden"
+          aria-expanded={menuOpen}
+          aria-controls="mobile-menu"
+          onClick={() => setMenuKey(menuOpen ? null : location.key)}
+        >
+          {menuOpen ? 'Close' : 'Menu'}
+        </button>
         <Link to="/" className="font-display text-3xl tracking-tight">BuyNest</Link>
-        <div className="flex items-center justify-end gap-6">
+        {/* its own full row on phones, between logo and account on wider screens */}
+        <div className="order-last w-full md:order-none md:w-auto md:flex-1">
+          <HeaderSearch />
+        </div>
+        <div className="ml-auto flex items-center gap-6">
           <div className="hidden items-center gap-6 md:flex">{account}</div>
-          <button type="button" onClick={openCart} className="border border-bark px-4 py-1.5 hover:bg-bark hover:text-oat">
-            Cart <span className="tabular-nums">({count})</span>
+          <button type="button" onClick={openCart} className="btn btn-outline px-4 py-1.5 font-normal">
+            <span>Cart <span className="tabular-nums">({count})</span></span>
           </button>
         </div>
       </div>
@@ -66,6 +63,7 @@ export default function Header() {
 
       <nav aria-label="Categories" className="hidden border-t border-line md:block">
         <ul className="mx-auto flex max-w-7xl flex-wrap justify-center gap-x-10 gap-y-1 px-8 py-2.5 text-sm">
+          <li><Link to="/shop" className="font-semibold hover:text-moss hover:underline">Shop all</Link></li>
           {categories.map((c) => (
             <li key={c._id}>
               <Link to={`/shop?category=${c.slug}`} className="hover:text-moss hover:underline">{c.name}</Link>
@@ -78,7 +76,6 @@ export default function Header() {
         <nav id="mobile-menu" aria-label="Menu" className="border-t border-line px-5 py-4 md:hidden">
           <ul className="space-y-3">
             <li><Link to="/shop">Shop all</Link></li>
-            <li>{search}</li>
             {categories.map((c) => (
               <li key={c._id}><Link to={`/shop?category=${c.slug}`}>{c.name}</Link></li>
             ))}

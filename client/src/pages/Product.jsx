@@ -7,6 +7,7 @@ import ProductGrid from '../features/catalog/ProductGrid.jsx';
 import { useProduct } from '../features/catalog/useProducts.js';
 import { useTitle } from '../hooks/useTitle.js';
 import { sized, srcSet } from '../lib/image.js';
+import { FLAT_SHIPPING, FREE_SHIPPING_OVER, formatPrice } from '../lib/money.js';
 import { useAuthStore } from '../stores/authStore.js';
 import { MAX_QTY } from '../stores/guestCartStore.js';
 import { useUiStore } from '../stores/uiStore.js';
@@ -58,6 +59,16 @@ function ProductDetail({ product }) {
   else if (add.isPending) label = 'Adding…';
 
   return (
+    <>
+    <nav aria-label="Breadcrumb" className="mb-6 text-sm text-bark/70">
+      <ol className="flex flex-wrap items-center gap-2">
+        <li><Link to="/" className="hover:underline">Home</Link></li>
+        <li aria-hidden="true">/</li>
+        <li><Link to={`/shop?category=${product.category.slug}`} className="hover:underline">{product.category.name}</Link></li>
+        <li aria-hidden="true">/</li>
+        <li aria-current="page" className="text-bark">{product.title}</li>
+      </ol>
+    </nav>
     <article className="grid gap-10 md:grid-cols-[3fr_2fr]">
       <div className="flex flex-col-reverse gap-3 sm:flex-row">
         {product.images.length > 1 && (
@@ -88,10 +99,7 @@ function ProductDetail({ product }) {
       </div>
 
       <div className="md:pt-4">
-        <Link to={`/shop?category=${product.category.slug}`} className="text-sm text-moss hover:underline">
-          {product.category.name}
-        </Link>
-        <h1 className="mt-2 text-4xl leading-tight">{product.title}</h1>
+        <h1 className="text-4xl leading-tight">{product.title}</h1>
         <p className="mt-3 text-2xl">
           <Price price={product.price} compareAtPrice={product.compareAtPrice} />
         </p>
@@ -103,7 +111,7 @@ function ProductDetail({ product }) {
             {product.variants.map((v) => (
               <label
                 key={v.sku}
-                className={`cursor-pointer border px-4 py-2 has-focus-visible:outline-2 has-focus-visible:outline-moss ${
+                className={`rounded-md border px-4 py-2 transition-colors has-focus-visible:outline-2 has-focus-visible:outline-moss ${
                   v.sku === sku ? 'border-bark bg-bark text-oat' : 'border-line hover:border-bark'
                 } ${v.stock === 0 ? 'line-through opacity-50' : ''}`}
               >
@@ -124,7 +132,7 @@ function ProductDetail({ product }) {
               value={chosenQty}
               onChange={(e) => setQty(Number(e.target.value))}
               disabled={room === 0}
-              className="h-full border border-line bg-transparent px-3 disabled:opacity-40"
+              className="select h-full disabled:opacity-40"
             >
               {Array.from({ length: Math.max(room, 1) }, (_, i) => i + 1).map((n) => (
                 <option key={n}>{n}</option>
@@ -135,18 +143,28 @@ function ProductDetail({ product }) {
             type="button"
             onClick={addToCart}
             disabled={room === 0 || add.isPending || checkingSession}
-            className="flex-1 bg-moss py-3 font-semibold text-oat hover:bg-bark disabled:opacity-50 disabled:hover:bg-moss"
+            className="btn btn-primary flex-1 py-3"
           >
             {label}
           </button>
         </div>
         {add.error && <p role="alert" className="mt-3 text-sm text-rust">{add.error.message}</p>}
 
-        <p className="mt-8 border-t border-line pt-4 text-sm">
-          Free shipping over $50, otherwise a flat $4.99. Cash on delivery or card.
-        </p>
+        <dl className="mt-8 divide-y divide-line border-y border-line text-sm">
+          {[
+            ['Delivery', `Free over ${formatPrice(FREE_SHIPPING_OVER)}, otherwise ${formatPrice(FLAT_SHIPPING)}`],
+            ['Payment', 'Cash on delivery or card'],
+            ['Changed your mind?', 'Cancel free any time before it ships'],
+          ].map(([term, text]) => (
+            <div key={term} className="flex flex-wrap justify-between gap-x-6 py-3">
+              <dt className="font-semibold">{term}</dt>
+              <dd>{text}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </article>
+    </>
   );
 }
 

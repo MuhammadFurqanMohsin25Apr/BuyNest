@@ -32,7 +32,7 @@ export default function AdminProducts() {
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-3xl">Products</h1>
-        <Link to="/admin/products/new" className="bg-moss px-5 py-2 font-semibold text-oat hover:bg-bark">Add product</Link>
+        <Link to="/admin/products/new" className="btn btn-primary">Add product</Link>
       </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-4">

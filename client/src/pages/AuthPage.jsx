@@ -42,7 +42,7 @@ export default function AuthPage({ mode }) {
         {submit.error && !submit.error.errors && (
           <p role="alert" className="text-sm text-rust">{submit.error.message}</p>
         )}
-        <button type="submit" disabled={submit.isPending} className="w-full bg-moss py-3 font-semibold text-oat hover:bg-bark disabled:opacity-50">
+        <button type="submit" disabled={submit.isPending} className="btn btn-primary w-full py-3">
           {submit.isPending ? 'One moment…' : isRegister ? 'Create account' : 'Log in'}
         </button>
       </form>
