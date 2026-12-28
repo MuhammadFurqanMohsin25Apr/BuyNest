@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
 export const registerSchema = z.object({
-  name: z.string().trim().min(2).max(60),
-  email: z.email().toLowerCase(),
+  name: z.string().trim().min(2, 'Enter your name').max(60),
+  email: z.email('Enter a valid email address').toLowerCase(),
   password: z
     .string()
     .min(8, 'At least 8 characters')
@@ -12,6 +12,6 @@ export const registerSchema = z.object({
 });
 
 export const loginSchema = z.object({
-  email: z.email().toLowerCase(),
+  email: z.email('Enter a valid email address').toLowerCase(),
   password: z.string().min(1, 'Password is required'),
 });

@@ -2,12 +2,12 @@ import { z } from 'zod';
 import { ORDER_STATUSES, PAYMENT_METHODS } from './order.model.js';
 
 const shippingAddress = z.object({
-  fullName: z.string().trim().min(2).max(60),
+  fullName: z.string().trim().min(2, 'Enter your full name').max(60),
   phone: z.string().trim().regex(/^\+?[\d\s-]{7,20}$/, 'Enter a valid phone number'),
-  line1: z.string().trim().min(5).max(120),
-  city: z.string().trim().min(2).max(60),
+  line1: z.string().trim().min(5, 'Enter your house number and street').max(120),
+  city: z.string().trim().min(2, 'Enter your city').max(60),
   postalCode: z.string().trim().max(12).optional(),
-  country: z.string().trim().min(2).max(60).default('Pakistan'),
+  country: z.string().trim().min(2, 'Enter your country').max(60).default('Pakistan'),
 });
 
 // No items or prices here on purpose: the server builds the order from the saved cart.
