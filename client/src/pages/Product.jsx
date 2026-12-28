@@ -132,7 +132,7 @@ function ProductDetail({ product }) {
             type="button"
             onClick={addToCart}
             disabled={room === 0 || add.isPending || checkingSession}
-            className="flex-1 bg-moss py-3 text-oat hover:bg-bark disabled:opacity-50 disabled:hover:bg-moss"
+            className="flex-1 bg-moss py-3 font-semibold text-oat hover:bg-bark disabled:opacity-50 disabled:hover:bg-moss"
           >
             {label}
           </button>

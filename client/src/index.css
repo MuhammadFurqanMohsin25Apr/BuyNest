@@ -8,8 +8,8 @@
   --color-terracotta: #c8623a; /* accent only: too light for small body text on oat */
   --color-line: #e2d8c8;
 
-  --font-display: 'Fraunces Variable', Georgia, serif;
-  --font-body: 'DM Sans Variable', system-ui, sans-serif;
+  --font-display: 'Young Serif', Georgia, serif;
+  --font-body: 'Figtree Variable', system-ui, sans-serif;
 }
 
 @layer base {
@@ -20,6 +20,9 @@
   h2,
   h3 {
     @apply font-display;
+    font-weight: 400; /* Young Serif has a single weight; bolder would be faked */
+    letter-spacing: -0.02em;
+    text-wrap: balance;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-moss;

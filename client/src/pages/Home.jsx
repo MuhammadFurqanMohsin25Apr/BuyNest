@@ -1,68 +1,79 @@
 import { Link } from 'react-router';
 import ErrorMessage from '../components/ui/ErrorMessage.jsx';
+import CategoryMosaic from '../features/catalog/CategoryMosaic.jsx';
 import ProductGrid, { GridSkeleton } from '../features/catalog/ProductGrid.jsx';
-import { useCategories } from '../features/catalog/useCategories.js';
 import { useProduct, useProducts } from '../features/catalog/useProducts.js';
 import { useTitle } from '../hooks/useTitle.js';
 import { sized } from '../lib/image.js';
 
-const FEATURED = 'walnut-serving-board';
+const HERO = 'everyday-backpack-18l';
+const HERO_SMALL = 'double-wall-glass-mugs-set-of-2';
 
 export default function Home() {
   useTitle();
   const newest = useProducts({ limit: 8 });
-  const featured = useProduct(FEATURED).data?.product; // the hero still works without it
-  const { data: categories = [] } = useCategories();
+  // the hero still reads fine if either product is gone
+  const big = useProduct(HERO).data?.product;
+  const small = useProduct(HERO_SMALL).data?.product;
+  const total = newest.data?.meta.total;
 
   return (
     <>
-      <section className="grid items-end gap-10 md:grid-cols-[7fr_5fr]">
-        <div className="md:pb-12">
-          <h1 className="text-[2.5rem] leading-tight sm:text-5xl lg:text-6xl">
-            Everything you need,
-            <br />
-            all in one <em className="text-terracotta">nest</em>.
+      <section className="grid items-center gap-12 pb-20 md:grid-cols-2">
+        <div>
+          <h1 className="text-wrap text-[2.75rem] leading-[1.05] sm:text-6xl lg:text-7xl">
+            Everything you need, all in one <em className="text-terracotta">nest</em>.
           </h1>
-          <p className="mt-6 max-w-md text-lg">
+          <p className="mt-7 max-w-md text-lg">
             A small shop for the things you reach for every day: a good mug, a notebook that lies flat, a
             bag that takes the laptop and the groceries.
           </p>
-          <Link to="/shop" className="mt-8 inline-block bg-moss px-6 py-3 text-oat hover:bg-bark">
-            Shop the collection
-          </Link>
+          <div className="mt-9 flex flex-wrap items-center gap-7">
+            <Link to="/shop" className="bg-moss px-8 py-4 font-semibold text-oat hover:bg-bark">
+              Shop the collection
+            </Link>
+            <Link to="/shop?category=home-and-kitchen" className="border-b border-bark pb-0.5 font-medium hover:text-moss">
+              Start in the kitchen
+            </Link>
+          </div>
         </div>
-        {featured ? (
-          <Link to={`/product/${featured.slug}`} className="group block">
-            <img src={sized(featured.images[0], 800)} alt={featured.title} className="aspect-[9/11] w-full bg-line object-cover" />
-            <p className="mt-2 text-sm group-hover:underline">{featured.title}</p>
-          </Link>
-        ) : (
-          <div className="aspect-[9/11] bg-line" />
-        )}
+
+        {/* two overlapping photos instead of one centred banner */}
+        <div className="relative h-[420px] md:h-[600px]">
+          <HeroPhoto product={big} width={800} className="absolute right-0 top-0 h-full w-[76%]" />
+          <HeroPhoto product={small} width={500} className="absolute -bottom-8 left-0 h-[52%] w-[42%] border-8 border-oat" />
+        </div>
       </section>
 
+      <ul className="flex flex-wrap justify-between gap-x-8 gap-y-2 border-y border-line py-5 text-sm">
+        <li>{total ? `${total} things, chosen one by one` : 'A short list, chosen one by one'}</li>
+        <li>Cash on delivery or card</li>
+        <li>Cancel any time before it ships</li>
+      </ul>
+
       <section className="mt-24">
-        <div className="mb-8 flex items-baseline justify-between border-b border-line pb-3">
-          <h2 className="text-3xl">New on the shelf</h2>
-          <Link to="/shop" className="underline underline-offset-4">See everything</Link>
+        <div className="mb-8 flex items-end justify-between gap-4">
+          <h2 className="text-3xl sm:text-4xl">New on the shelf</h2>
+          <Link to="/shop" className="shrink-0 whitespace-nowrap border-b border-bark pb-0.5 font-medium hover:text-moss">See everything</Link>
         </div>
         {newest.isPending && <GridSkeleton />}
         {newest.error && <ErrorMessage error={newest.error} onRetry={newest.refetch} />}
         {newest.data && <ProductGrid products={newest.data.products} />}
       </section>
 
-      <section className="mt-24 grid gap-8 md:grid-cols-[1fr_2fr]">
-        <h2 className="text-3xl">Five shelves, nothing extra</h2>
-        <ul className="border-t border-line">
-          {categories.map((c) => (
-            <li key={c._id} className="border-b border-line">
-              <Link to={`/shop?category=${c.slug}`} className="block py-5 font-display text-2xl hover:text-moss">
-                {c.name}
-              </Link>
-            </li>
-          ))}
-        </ul>
+      <section className="mt-24">
+        <h2 className="mb-8 text-3xl sm:text-4xl">Five shelves, nothing extra</h2>
+        <CategoryMosaic />
       </section>
     </>
+  );
+}
+
+function HeroPhoto({ product, width, className }) {
+  if (!product) return <div className={`bg-line ${className}`} />;
+  return (
+    <Link to={`/product/${product.slug}`} className={`block ${className}`}>
+      <img src={sized(product.images[0], width)} alt={product.title} className="h-full w-full object-cover" />
+    </Link>
   );
 }

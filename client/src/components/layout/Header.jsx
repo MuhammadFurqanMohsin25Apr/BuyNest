@@ -30,24 +30,33 @@ export default function Header() {
   ) : (
     <Link to="/login" className="hover:underline">Log in</Link>
   );
+  const search = (
+    <Link to="/shop" state={{ focusSearch: true }} className="hover:underline">Search</Link>
+  );
 
   return (
     <header className="border-b border-line">
-      <div className="mx-auto flex max-w-6xl items-center gap-6 px-5 py-4">
-        <button
-          type="button"
-          className="sm:hidden"
-          aria-expanded={menuOpen}
-          aria-controls="mobile-menu"
-          onClick={() => setMenuKey(menuOpen ? null : location.key)}
-        >
-          {menuOpen ? 'Close' : 'Menu'}
-        </button>
-        <Link to="/" className="font-display text-2xl">BuyNest</Link>
-        <Link to="/shop" className="hidden hover:underline sm:block">Shop all</Link>
-        <div className="ml-auto flex items-center gap-5">
-          <div className="hidden items-center gap-5 sm:flex">{account}</div>
-          <button type="button" onClick={openCart} className="border border-bark px-3 py-1 hover:bg-bark hover:text-oat">
+      <p className="bg-moss px-4 py-1.5 text-center text-sm text-oat">Free shipping on orders over $50</p>
+
+      {/* equal side columns keep the logo in the true centre */}
+      <div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-5 py-5 sm:px-8">
+        <div className="flex items-center gap-6">
+          <button
+            type="button"
+            className="md:hidden"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            onClick={() => setMenuKey(menuOpen ? null : location.key)}
+          >
+            {menuOpen ? 'Close' : 'Menu'}
+          </button>
+          <Link to="/shop" className="hidden hover:underline md:block">Shop all</Link>
+          <span className="hidden md:block">{search}</span>
+        </div>
+        <Link to="/" className="font-display text-3xl tracking-tight">BuyNest</Link>
+        <div className="flex items-center justify-end gap-6">
+          <div className="hidden items-center gap-6 md:flex">{account}</div>
+          <button type="button" onClick={openCart} className="border border-bark px-4 py-1.5 hover:bg-bark hover:text-oat">
             Cart <span className="tabular-nums">({count})</span>
           </button>
         </div>
@@ -55,8 +64,8 @@ export default function Header() {
 
       {logoutError && <p role="alert" className="px-5 pb-2 text-right text-sm text-terracotta">{logoutError}</p>}
 
-      <nav aria-label="Categories" className="hidden border-t border-line sm:block">
-        <ul className="mx-auto flex max-w-6xl flex-wrap gap-x-8 gap-y-1 px-5 py-2 text-sm">
+      <nav aria-label="Categories" className="hidden border-t border-line md:block">
+        <ul className="mx-auto flex max-w-7xl flex-wrap justify-center gap-x-10 gap-y-1 px-8 py-2.5 text-sm">
           {categories.map((c) => (
             <li key={c._id}>
               <Link to={`/shop?category=${c.slug}`} className="hover:text-moss hover:underline">{c.name}</Link>
@@ -66,9 +75,10 @@ export default function Header() {
       </nav>
 
       {menuOpen && (
-        <nav id="mobile-menu" aria-label="Menu" className="border-t border-line px-5 py-4 sm:hidden">
+        <nav id="mobile-menu" aria-label="Menu" className="border-t border-line px-5 py-4 md:hidden">
           <ul className="space-y-3">
             <li><Link to="/shop">Shop all</Link></li>
+            <li>{search}</li>
             {categories.map((c) => (
               <li key={c._id}><Link to={`/shop?category=${c.slug}`}>{c.name}</Link></li>
             ))}

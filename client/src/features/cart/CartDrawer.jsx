@@ -76,7 +76,7 @@ export default function CartDrawer() {
             <Link
               to="/checkout"
               onClick={closeCart}
-              className="mt-4 block bg-moss py-3 text-center text-oat hover:bg-bark"
+              className="mt-4 block bg-moss py-3 font-semibold text-center text-oat hover:bg-bark"
             >
               Check out
             </Link>

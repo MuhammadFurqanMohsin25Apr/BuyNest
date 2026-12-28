@@ -105,7 +105,7 @@ export default function Checkout() {
           <button
             type="submit"
             disabled={place.isPending || busy || blocked}
-            className="mt-6 w-full bg-moss py-3 text-oat hover:bg-bark disabled:opacity-50"
+            className="mt-6 w-full bg-moss py-3 font-semibold text-oat hover:bg-bark disabled:opacity-50"
           >
             {place.isPending ? 'Placing your order…' : method === 'stripe' ? `Pay ${formatPrice(cart.total)}` : 'Place order'}
           </button>

@@ -69,7 +69,7 @@ function Order({ id }) {
       <div className="mt-6 flex flex-wrap items-center gap-4">
         {/* hidden while a fresh payment is being confirmed, so nobody pays twice */}
         {unpaidOnline && returned !== 'success' && (
-          <button type="button" onClick={() => pay.mutate()} disabled={pay.isPending || pay.isSuccess} className="bg-moss px-6 py-3 text-oat hover:bg-bark disabled:opacity-50">
+          <button type="button" onClick={() => pay.mutate()} disabled={pay.isPending || pay.isSuccess} className="bg-moss px-6 py-3 font-semibold text-oat hover:bg-bark disabled:opacity-50">
             {pay.isPending || pay.isSuccess ? 'Opening payment…' : 'Pay now'}
           </button>
         )}

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router';
 import { useDebounce } from '../../hooks/useDebounce.js';
 import { useCategories } from './useCategories.js';
 
@@ -62,6 +63,12 @@ export default function ShopFilters({ filters, update }) {
 function SearchBox({ value, onSearch }) {
   const [text, setText] = useState(value);
   const [seen, setSeen] = useState(value);
+  // the header's "Search" link asks for the cursor to land here
+  const { state, key } = useLocation();
+  const input = useRef(null);
+  useEffect(() => {
+    if (state?.focusSearch) input.current.focus();
+  }, [state, key]);
   // the URL changed from outside (Back button, a header link): show what it says
   if (value !== seen) {
     setSeen(value);
@@ -76,6 +83,7 @@ function SearchBox({ value, onSearch }) {
 
   return (
     <input
+      ref={input}
       type="search"
       value={text}
       maxLength={80}
