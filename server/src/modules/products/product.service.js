@@ -3,11 +3,12 @@ import { Category } from '../categories/category.model.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { uniqueSlug } from '../../utils/slug.js';
 
+// _id breaks ties: without a unique last key, pages can repeat or skip products
 const SORTS = {
-  newest: { createdAt: -1 },
-  price_asc: { price: 1 },
-  price_desc: { price: -1 },
-  rating: { ratingAvg: -1, ratingCount: -1 },
+  newest: { createdAt: -1, _id: 1 },
+  price_asc: { price: 1, _id: 1 },
+  price_desc: { price: -1, _id: 1 },
+  rating: { ratingAvg: -1, ratingCount: -1, _id: 1 },
 };
 
 export async function listProducts(q) {
@@ -28,7 +29,7 @@ export async function listProducts(q) {
 
   // with a search term and the default sort, rank by relevance instead
   const byRelevance = q.search && q.sort === 'newest';
-  const sort = byRelevance ? { score: { $meta: 'textScore' } } : SORTS[q.sort];
+  const sort = byRelevance ? { score: { $meta: 'textScore' }, _id: 1 } : SORTS[q.sort];
   const projection = byRelevance ? { score: { $meta: 'textScore' } } : {};
 
   const [products, total] = await Promise.all([
