@@ -1,9 +1,9 @@
-import { Route, Routes } from 'react-router';
+import { lazy, Suspense } from 'react';
+import { Navigate, Route, Routes } from 'react-router';
 import Layout from './components/layout/Layout.jsx';
 import RequireAuth from './components/routing/RequireAuth.jsx';
 import AuthPage from './pages/AuthPage.jsx';
 import Checkout from './pages/Checkout.jsx';
-import ComingSoon from './pages/ComingSoon.jsx';
 import Home from './pages/Home.jsx';
 import NotFound from './pages/NotFound.jsx';
 import OrderDetail from './pages/OrderDetail.jsx';
@@ -11,7 +11,11 @@ import Orders from './pages/Orders.jsx';
 import Product from './pages/Product.jsx';
 import Shop from './pages/Shop.jsx';
 
-const soon = (title) => <ComingSoon title={title} />;
+// admin code is downloaded only when an admin opens these pages
+const AdminLayout = lazy(() => import('./pages/admin/AdminLayout.jsx'));
+const AdminProducts = lazy(() => import('./pages/admin/AdminProducts.jsx'));
+const ProductForm = lazy(() => import('./pages/admin/ProductForm.jsx'));
+const AdminOrders = lazy(() => import('./pages/admin/AdminOrders.jsx'));
 
 export default function App() {
   return (
@@ -29,7 +33,13 @@ export default function App() {
           <Route path="orders/:id" element={<OrderDetail />} />
         </Route>
         <Route element={<RequireAuth role="admin" />}>
-          <Route path="admin" element={soon('Admin')} />
+          <Route path="admin" element={<Suspense fallback={<p role="status">Loading…</p>}><AdminLayout /></Suspense>}>
+            <Route index element={<Navigate to="products" replace />} />
+            <Route path="products" element={<AdminProducts />} />
+            <Route path="products/new" element={<ProductForm />} />
+            <Route path="products/:id" element={<ProductForm />} />
+            <Route path="orders" element={<AdminOrders />} />
+          </Route>
         </Route>
 
         <Route path="*" element={<NotFound />} />
