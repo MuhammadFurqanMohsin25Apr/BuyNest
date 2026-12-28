@@ -9,6 +9,6 @@ export default defineConfig({
     strictPort: true, // the API only allows this origin (CLIENT_URL)
     // The browser only talks to :5173, so the auth cookie is same-site, exactly like
     // the Vercel rewrite will do in production.
-    proxy: { '/api': 'http://localhost:5000' },
+    proxy: { '/api': process.env.API_PROXY || 'http://localhost:5000' },
   },
 });

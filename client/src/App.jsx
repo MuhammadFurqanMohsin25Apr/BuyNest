@@ -1,9 +1,13 @@
 import { Route, Routes } from 'react-router';
 import Layout from './components/layout/Layout.jsx';
 import RequireAuth from './components/routing/RequireAuth.jsx';
+import AuthPage from './pages/AuthPage.jsx';
+import Checkout from './pages/Checkout.jsx';
 import ComingSoon from './pages/ComingSoon.jsx';
 import Home from './pages/Home.jsx';
 import NotFound from './pages/NotFound.jsx';
+import OrderDetail from './pages/OrderDetail.jsx';
+import Orders from './pages/Orders.jsx';
 import Product from './pages/Product.jsx';
 import Shop from './pages/Shop.jsx';
 
@@ -16,13 +20,13 @@ export default function App() {
         <Route index element={<Home />} />
         <Route path="shop" element={<Shop />} />
         <Route path="product/:slug" element={<Product />} />
-        <Route path="login" element={soon('Log in')} />
-        <Route path="register" element={soon('Create account')} />
+        <Route path="login" element={<AuthPage mode="login" />} />
+        <Route path="register" element={<AuthPage mode="register" />} />
 
         <Route element={<RequireAuth />}>
-          <Route path="checkout" element={soon('Checkout')} />
-          <Route path="orders" element={soon('Your orders')} />
-          <Route path="orders/:id" element={soon('Order')} />
+          <Route path="checkout" element={<Checkout />} />
+          <Route path="orders" element={<Orders />} />
+          <Route path="orders/:id" element={<OrderDetail />} />
         </Route>
         <Route element={<RequireAuth role="admin" />}>
           <Route path="admin" element={soon('Admin')} />
