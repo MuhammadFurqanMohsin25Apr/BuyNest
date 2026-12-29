@@ -15,6 +15,9 @@ const orderItemSchema = new mongoose.Schema(
     unitPrice: { type: Number, required: true, validate: Number.isInteger },
     qty: { type: Number, required: true, min: 1, validate: Number.isInteger },
     lineTotal: { type: Number, required: true, validate: Number.isInteger },
+    seller: { type: mongoose.Schema.Types.ObjectId, ref: 'Seller', default: null }, // null = BuyNest
+    // orders placed before sellers existed have none: the order's own status applies
+    status: { type: String, enum: ORDER_STATUSES },
   },
   { _id: false }
 );
@@ -77,5 +80,6 @@ const orderSchema = new mongoose.Schema(
 orderSchema.index({ user: 1, createdAt: -1 });
 orderSchema.index({ status: 1, createdAt: -1 });
 orderSchema.index({ paymentStatus: 1, expiresAt: 1 });
+orderSchema.index({ 'items.seller': 1, createdAt: -1 });
 
 export const Order = mongoose.model('Order', orderSchema);

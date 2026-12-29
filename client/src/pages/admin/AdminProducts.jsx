@@ -3,13 +3,15 @@ import { Link, useSearchParams } from 'react-router';
 import ErrorMessage from '../../components/ui/ErrorMessage.jsx';
 import { useAdminProducts, useSetVisibility } from '../../features/admin/useAdmin.js';
 import Pagination from '../../features/catalog/Pagination.jsx';
+import { useDashboardBase } from '../../features/sellers/useDashboardBase.js';
 import { useDebounce } from '../../hooks/useDebounce.js';
 import { useTitle } from '../../hooks/useTitle.js';
 import { sized } from '../../lib/image.js';
 import { formatPrice } from '../../lib/money.js';
 
 export default function AdminProducts() {
-  useTitle('Admin · Products');
+  useTitle('Products');
+  const base = useDashboardBase();
   const [params, setParams] = useSearchParams();
   const page = Math.max(1, Math.floor(Number(params.get('page'))) || 1);
   const lowStock = params.get('lowStock') === 'true';
@@ -32,7 +34,7 @@ export default function AdminProducts() {
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-3xl">Products</h1>
-        <Link to="/admin/products/new" className="btn btn-primary">Add product</Link>
+        <Link to={`${base}/products/new`} className="btn btn-primary">Add product</Link>
       </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-4">
@@ -80,7 +82,7 @@ export default function AdminProducts() {
                 ))}
               </ul>
               <div className="flex gap-4 text-sm">
-                <Link to={`/admin/products/${p._id}`} className="underline underline-offset-4">Edit</Link>
+                <Link to={`${base}/products/${p._id}`} className="underline underline-offset-4">Edit</Link>
                 <button
                   type="button"
                   disabled={visibility.isPending}

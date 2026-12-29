@@ -50,7 +50,13 @@ function OrderRow({ order }) {
   const setStatus = useSetOrderStatus();
   const [confirming, setConfirming] = useState(false);
   const unpaidOnline = order.paymentMethod === 'stripe' && order.paymentStatus === 'unpaid';
-  const actions = NEXT[order.status].filter((to) => to === 'cancelled' || !unpaidOnline);
+  const own = order.items.find((i) => !i.seller);
+  const ownStatus = own ? (own.status ?? order.status) : null;
+  const sent = order.items.some((i) => ['shipped', 'delivered'].includes(i.status));
+  const actions = [
+    ...(own && order.status !== 'cancelled' && !unpaidOnline ? NEXT[ownStatus].filter((to) => to !== 'cancelled') : []),
+    ...(NEXT[order.status].includes('cancelled') && !sent ? ['cancelled'] : []),
+  ];
   const address = order.shippingAddress;
 
   const run = (to) => {
@@ -80,7 +86,11 @@ function OrderRow({ order }) {
       <details className="mt-2 text-sm">
         <summary className="cursor-pointer underline underline-offset-4">Items and address</summary>
         <ul className="mt-2">
-          {order.items.map((i) => <li key={i.sku}>{i.qty} × {i.title} ({i.variantLabel})</li>)}
+          {order.items.map((i) => (
+            <li key={i.sku}>
+              {i.qty} × {i.title} ({i.variantLabel}) · {i.seller?.shopName ?? 'BuyNest'}: {STATUS_LABELS[i.status ?? order.status]}
+            </li>
+          ))}
         </ul>
         <p className="mt-2">{address.fullName}, {address.line1}, {address.city}, {address.country}. {address.phone}</p>
       </details>

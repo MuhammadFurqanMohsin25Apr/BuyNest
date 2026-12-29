@@ -40,6 +40,8 @@ export async function saveReview(userId, productId, data) {
   if (!(await Order.exists({ user: userId, status: 'delivered', 'items.product': productId }))) {
     throw new ApiError(403, 'You can review a product after it has been delivered to you');
   }
+  const product = await Product.findById(productId).populate('seller', 'user');
+  if (String(product?.seller?.user) === String(userId)) throw new ApiError(403, 'You cannot review your own product');
   const review = await Review.findOneAndUpdate(
     { product: productId, user: userId },
     data,

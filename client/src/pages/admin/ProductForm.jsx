@@ -4,6 +4,7 @@ import ErrorMessage from '../../components/ui/ErrorMessage.jsx';
 import Field from '../../components/ui/Field.jsx';
 import ImageUploader from '../../features/admin/ImageUploader.jsx';
 import { useAdminProduct, useSaveProduct } from '../../features/admin/useAdmin.js';
+import { useDashboardBase } from '../../features/sellers/useDashboardBase.js';
 import { useCategories } from '../../features/catalog/useCategories.js';
 import { useTitle } from '../../hooks/useTitle.js';
 import NotFound from '../NotFound.jsx';
@@ -30,6 +31,7 @@ export default function ProductForm() {
 
 function Form({ product, reload, reloading }) {
   const navigate = useNavigate();
+  const dashboard = useDashboardBase();
   const { data: categories = [] } = useCategories();
   const save = useSaveProduct(product?._id);
   const [uploading, setUploading] = useState(false);
@@ -69,7 +71,7 @@ function Form({ product, reload, reloading }) {
       })),
       ...(product && { updatedAt: product.updatedAt }),
     };
-    save.mutate(body, { onSuccess: () => navigate('/admin/products') });
+    save.mutate(body, { onSuccess: () => navigate(`${dashboard}/products`) });
   };
 
   // messages for fields that have no input of their own, e.g. "variants.0.sku"
@@ -79,7 +81,7 @@ function Form({ product, reload, reloading }) {
   return (
     <form onSubmit={onSubmit} noValidate className="max-w-3xl space-y-8">
       <div>
-        <Link to="/admin/products" className="text-sm underline underline-offset-4">All products</Link>
+        <Link to={`${dashboard}/products`} className="text-sm underline underline-offset-4">All products</Link>
         <h1 className="mt-2 text-3xl">{product ? product.title : 'New product'}</h1>
       </div>
 

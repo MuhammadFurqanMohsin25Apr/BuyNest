@@ -47,7 +47,9 @@ function Order({ id }) {
   if (error) return <ErrorMessage error={error} onRetry={refetch} />;
 
   const unpaidOnline = order.paymentMethod === 'stripe' && order.paymentStatus === 'unpaid' && order.status === 'pending';
-  const cancellable = ['pending', 'processing'].includes(order.status);
+  const cancellable = ['pending', 'processing'].includes(order.status)
+    && !order.items.some((i) => ['shipped', 'delivered'].includes(i.status));
+  const marketplace = order.items.some((i) => i.seller); // show who sends what
 
   let notice = null;
   if (order.status === 'cancelled') {
@@ -108,6 +110,11 @@ function Order({ id }) {
                 <div className="flex-1">
                   <p className="font-display">{item.title}</p>
                   <p className="text-sm text-bark/70">{item.variantLabel} · {item.qty} × {formatPrice(item.unitPrice)}</p>
+                  {marketplace && (
+                    <p className="text-sm">
+                      Sold by {item.seller?.shopName ?? 'BuyNest'} · <span className="font-semibold">{STATUS_LABELS[item.status ?? order.status]}</span>
+                    </p>
+                  )}
                   {/* one form per product, even if it was bought in two options */}
                   {delivered && myReviews && order.items.findIndex((i) => i.product === item.product) === order.items.indexOf(item) && (
                     <RateItem productId={item.product} title={item.title} existing={myReviews.find((r) => r.product === item.product)} />

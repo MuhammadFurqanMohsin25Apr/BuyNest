@@ -20,6 +20,10 @@ export const updateStatusSchema = z.object({
   status: z.enum(ORDER_STATUSES),
 });
 
+export const sellerStatusSchema = z.object({
+  status: z.enum(['processing', 'shipped', 'delivered']), // sellers cannot cancel
+});
+
 const page = {
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(10),

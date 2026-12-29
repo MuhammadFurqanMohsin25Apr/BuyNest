@@ -27,6 +27,7 @@ export default function Footer() {
           <li><Link to="/login" className="hover:text-terracotta">Log in</Link></li>
           <li><Link to="/register" className="hover:text-terracotta">Create account</Link></li>
           <li><Link to="/orders" className="hover:text-terracotta">Your orders</Link></li>
+          <li><Link to="/sell" className="hover:text-terracotta">Sell on BuyNest</Link></li>
         </FooterColumn>
         <FooterColumn title="Good to know">
           <li>Free delivery over {formatPrice(FREE_SHIPPING_OVER)}</li>

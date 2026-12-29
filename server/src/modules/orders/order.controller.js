@@ -18,3 +18,8 @@ export const cancel = asyncHandler(async (req, res) =>
   sendOrder(res, await svc.cancelMyOrder(req.params.id, req.user._id)));
 export const setStatus = asyncHandler(async (req, res) =>
   sendOrder(res, await svc.updateStatus(req.params.id, req.body.status)));
+
+export const sellerOrders = asyncHandler(async (req, res) =>
+  sendList(res, await svc.listSellerOrders(req.sellerId, res.locals.query)));
+export const setSellerStatus = asyncHandler(async (req, res) =>
+  sendOrder(res, await svc.updateSellerStatus(req.params.id, req.sellerId, req.body.status)));

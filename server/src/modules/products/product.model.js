@@ -17,6 +17,7 @@ const productSchema = new mongoose.Schema(
     price: { type: Number, required: true, min: 1, validate: Number.isInteger },
     compareAtPrice: { type: Number, min: 1, validate: Number.isInteger },
     category: { type: mongoose.Schema.Types.ObjectId, ref: 'Category', required: true },
+    seller: { type: mongoose.Schema.Types.ObjectId, ref: 'Seller', default: null },
     ratingAvg: { type: Number, default: 0 },
     ratingCount: { type: Number, default: 0 },
     isActive: { type: Boolean, default: true },
@@ -54,5 +55,6 @@ productSchema.virtual('inStock').get(function () {
 productSchema.index({ title: 'text', description: 'text' }, { weights: { title: 5, description: 1 } });
 productSchema.index({ category: 1, price: 1 });
 productSchema.index({ isActive: 1, createdAt: -1 });
+productSchema.index({ seller: 1, title: 1 });
 
 export const Product = mongoose.model('Product', productSchema);

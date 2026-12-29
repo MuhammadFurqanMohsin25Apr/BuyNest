@@ -60,6 +60,8 @@ export async function placeOrder(userId, { shippingAddress, paymentMethod }) {
         unitPrice: product.price,
         qty,
         lineTotal: product.price * qty,
+        seller: product.seller ?? null,
+        status: 'pending',
       });
     }
 
@@ -87,13 +89,13 @@ async function paginate(filter, { page, limit }, populate) {
 export const listMyOrders = (userId, q) => paginate({ user: userId }, q);
 
 export const listAllOrders = (q) =>
-  paginate(q.status ? { status: q.status } : {}, q, ['user', 'name email']);
+  paginate(q.status ? { status: q.status } : {}, q, [[{ path: 'user', select: 'name email' }, { path: 'items.seller', select: 'shopName' }]]);
 
 export async function getOrder(orderId, user) {
   const filter = { _id: orderId };
   // someone else's order looks exactly like a missing one, so ids can't be probed
   if (user.role !== 'admin') filter.user = user._id;
-  const order = await Order.findOne(filter);
+  const order = await Order.findOne(filter).populate('items.seller', 'shopName');
   if (!order) throw new ApiError(404, 'Order not found');
   return order;
 }
@@ -103,7 +105,10 @@ export async function getOrder(orderId, user) {
 async function changeStatus(filter, from, to, session, extra = {}) {
   return Order.findOneAndUpdate(
     { ...filter, status: { $in: from } },
-    { $set: { status: to, ...extra }, $push: { statusHistory: { status: to } } },
+    {
+      $set: { status: to, ...(to === 'cancelled' && { 'items.$[].status': 'cancelled' }), ...extra },
+      $push: { statusHistory: { status: to } },
+    },
     { session, returnDocument: 'after' }
   );
 }
@@ -118,8 +123,11 @@ async function restock(order, session) {
   }
 }
 
+// once any shop has sent its parcel, the order can no longer be called off
+const NOTHING_SENT = { 'items.status': { $nin: ['shipped', 'delivered'] } };
+
 async function cancelWithRestock(filter, from, session) {
-  const order = await changeStatus(filter, from, 'cancelled', session);
+  const order = await changeStatus({ ...filter, ...NOTHING_SENT }, from, 'cancelled', session);
   if (!order) return null;
   await restock(order, session);
   if (order.paymentStatus === 'paid') {
@@ -149,27 +157,102 @@ export async function cancelMyOrder(orderId, userId) {
 
     const existing = await Order.findOne(filter).session(session);
     if (!existing) throw new ApiError(404, 'Order not found');
+    if (existing.items.some((i) => ['shipped', 'delivered'].includes(i.status))) {
+      throw new ApiError(409, 'Part of this order has already been sent, so it cannot be cancelled');
+    }
     throw new ApiError(409, `A ${existing.status} order cannot be cancelled`);
   });
   return closePaymentPage(cancelled);
 }
 
+const PROGRESS = ['pending', 'processing', 'shipped', 'delivered'];
+const itemStatus = (order, item) => item.status ?? order.status;
+const belongsTo = (item, sellerId) => String(item.seller ?? '') === String(sellerId ?? '');
+
+// The order is only as far along as its slowest parcel, but "being packed" starts with the first one.
+function overallStatus(order) {
+  const ranks = order.items.map((i) => PROGRESS.indexOf(itemStatus(order, i)));
+  const slowest = Math.min(...ranks);
+  if (slowest >= 2) return PROGRESS[slowest];
+  return Math.max(...ranks) >= 1 ? 'processing' : 'pending';
+}
+
+// Moves one shop's items (sellerId null = BuyNest's own) a step forward.
+async function advanceItems(orderId, sellerId, to, session) {
+  const order = await Order.findById(orderId).session(session);
+  const own = order?.items.filter((i) => belongsTo(i, sellerId)) ?? [];
+  // another shop's order looks like a missing one to a seller
+  if (!order || (sellerId && !own.length)) throw new ApiError(404, 'Order not found');
+  if (!own.length) throw new ApiError(409, 'This order has no BuyNest items; its sellers update it');
+
+  const current = itemStatus(order, own[0]);
+  if (order.status === 'cancelled' || !TRANSITIONS[current].includes(to)) {
+    throw new ApiError(409, `Cannot change status from ${current} to ${to}`);
+  }
+  if (order.paymentMethod === 'stripe' && order.paymentStatus === 'unpaid') {
+    throw new ApiError(409, 'This order has not been paid yet');
+  }
+
+  for (const item of order.items) item.status = belongsTo(item, sellerId) ? to : itemStatus(order, item);
+  const overall = overallStatus(order);
+  if (overall !== order.status) {
+    order.status = overall;
+    order.statusHistory.push({ status: overall });
+    // cash on delivery is complete once the last parcel has arrived
+    if (overall === 'delivered' && order.paymentMethod === 'cod') order.paymentStatus = 'paid';
+  }
+  await order.save({ session });
+  return order;
+}
+
+// Admin: cancels the whole order, or advances the store's own items.
 export async function updateStatus(orderId, to) {
-  const updated = await inTransaction(async (session) => {
+  if (to !== 'cancelled') return inTransaction((session) => advanceItems(orderId, null, to, session));
+
+  const cancelled = await inTransaction(async (session) => {
     const current = await Order.findById(orderId).session(session);
     if (!current) throw new ApiError(404, 'Order not found');
-    if (!TRANSITIONS[current.status].includes(to)) {
-      throw new ApiError(409, `Cannot change status from ${current.status} to ${to}`);
-    }
-    if (current.paymentMethod === 'stripe' && current.paymentStatus === 'unpaid' && to !== 'cancelled') {
-      throw new ApiError(409, 'This order has not been paid yet');
-    }
-
-    if (to === 'cancelled') return cancelWithRestock({ _id: orderId }, [current.status], session);
-
-    // cash on delivery is collected when the parcel arrives
-    const extra = to === 'delivered' && current.paymentMethod === 'cod' ? { paymentStatus: 'paid' } : {};
-    return changeStatus({ _id: orderId }, [current.status], to, session, extra);
+    const order = TRANSITIONS[current.status].includes(to)
+      && (await cancelWithRestock({ _id: orderId }, [current.status], session));
+    if (!order) throw new ApiError(409, `This order can no longer be cancelled`);
+    return order;
   });
-  return to === 'cancelled' ? closePaymentPage(updated) : updated;
+  return closePaymentPage(cancelled);
+}
+
+// What a seller may know: their own items and where to send them.
+function sellerView(order, sellerId) {
+  const items = order.items.filter((i) => belongsTo(i, sellerId));
+  return {
+    _id: order._id,
+    orderNumber: order.orderNumber,
+    createdAt: order.createdAt,
+    paymentMethod: order.paymentMethod,
+    paymentStatus: order.paymentStatus,
+    status: order.status === 'cancelled' ? 'cancelled' : itemStatus(order, items[0]),
+    items,
+    total: items.reduce((sum, i) => sum + i.lineTotal, 0),
+    shippingAddress: order.shippingAddress,
+  };
+}
+
+export async function listSellerOrders(sellerId, { page, limit }) {
+  // a card order reaches the seller only once it is paid
+  const filter = { 'items.seller': sellerId, $or: [{ paymentMethod: 'cod' }, { paymentStatus: { $ne: 'unpaid' } }] };
+  const { orders, meta } = await paginate(filter, { page, limit });
+  const [sales] = await Order.aggregate([
+    { $match: { 'items.seller': sellerId, status: { $ne: 'cancelled' } } },
+    { $unwind: '$items' },
+    { $match: { 'items.seller': sellerId, 'items.status': 'delivered' } },
+    { $group: { _id: null, total: { $sum: '$items.lineTotal' }, qty: { $sum: '$items.qty' } } },
+  ]);
+  return {
+    orders: orders.map((o) => sellerView(o, sellerId)),
+    meta: { ...meta, deliveredSales: sales?.total ?? 0, deliveredItems: sales?.qty ?? 0 },
+  };
+}
+
+export async function updateSellerStatus(orderId, sellerId, to) {
+  const order = await inTransaction((session) => advanceItems(orderId, sellerId, to, session));
+  return sellerView(order, sellerId);
 }

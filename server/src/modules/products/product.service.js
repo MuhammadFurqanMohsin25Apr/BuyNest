@@ -11,6 +11,9 @@ const SORTS = {
   rating: { ratingAvg: -1, ratingCount: -1, _id: 1 },
 };
 
+// a seller is limited to their own products; admins (no sellerId) see everything
+const ownedBy = (sellerId) => (sellerId ? { seller: sellerId } : {});
+
 export async function listProducts(q) {
   const filter = { isActive: true };
   const meta = (total) => ({ page: q.page, limit: q.limit, total, pages: Math.ceil(total / q.limit) });
@@ -44,7 +47,7 @@ export async function listProducts(q) {
 }
 
 export async function getProductBySlug(slug) {
-  const product = await Product.findOne({ slug, isActive: true }).populate('category', 'name slug');
+  const product = await Product.findOne({ slug, isActive: true }).populate('category', 'name slug').populate('seller', 'shopName');
   if (!product) throw new ApiError(404, 'Product not found');
 
   const related = await Product.find({
@@ -61,24 +64,25 @@ async function assertCategory(id) {
   if (!(await Category.exists({ _id: id }))) throw new ApiError(400, 'Category does not exist');
 }
 
-export async function createProduct({ compareAtPrice, ...rest }) {
+export async function createProduct({ compareAtPrice, ...rest }, sellerId) {
   // "no sale" arrives as null, which the model's validator would reject: leave the field out instead
   const data = compareAtPrice ? { ...rest, compareAtPrice } : rest;
   await assertCategory(data.category);
   const slug = await uniqueSlug(Product, data.title);
-  return Product.create({ ...data, slug });
+  return Product.create({ ...data, slug, seller: sellerId ?? null });
 }
 
-export async function updateProduct(id, { updatedAt, ...data }) {
+export async function updateProduct(id, { updatedAt, ...data }, sellerId) {
   if (data.category) await assertCategory(data.category);
   // every order changes stock and therefore updatedAt, so an out-of-date form matches nothing
-  const filter = updatedAt ? { _id: id, updatedAt } : { _id: id };
+  const owned = { _id: id, ...ownedBy(sellerId) };
+  const filter = updatedAt ? { ...owned, updatedAt } : owned;
   const { compareAtPrice, ...rest } = data;
   let changes = data;
   if (compareAtPrice === null) changes = { ...rest, $unset: { compareAtPrice: 1 } }; // the sale is over
   const product = await Product.findOneAndUpdate(filter, changes, { returnDocument: 'after', runValidators: true });
   if (!product) {
-    if (updatedAt && (await Product.exists({ _id: id }))) {
+    if (updatedAt && (await Product.exists(owned))) {
       throw new ApiError(409, 'This product changed since you opened it (an order or another edit). Reload and try again.');
     }
     throw new ApiError(404, 'Product not found');
@@ -89,8 +93,8 @@ export async function updateProduct(id, { updatedAt, ...data }) {
 export const LOW_STOCK = 5;
 
 // The admin list includes hidden products, which the public list never shows.
-export async function listAllProducts({ search, lowStock, page, limit }) {
-  const filter = {};
+export async function listAllProducts({ search, lowStock, page, limit }, sellerId) {
+  const filter = ownedBy(sellerId);
   // a partial, case-insensitive title match; the input is escaped so it cannot act as a pattern
   if (search) filter.title = { $regex: search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
   if (lowStock) filter['variants.stock'] = { $lte: LOW_STOCK };
@@ -98,18 +102,18 @@ export async function listAllProducts({ search, lowStock, page, limit }) {
   const [products, total, lowStockCount] = await Promise.all([
     Product.find(filter).sort({ title: 1, _id: 1 }).skip((page - 1) * limit).limit(limit).populate('category', 'name'),
     Product.countDocuments(filter),
-    Product.countDocuments({ isActive: true, 'variants.stock': { $lte: LOW_STOCK } }),
+    Product.countDocuments({ ...ownedBy(sellerId), isActive: true, 'variants.stock': { $lte: LOW_STOCK } }),
   ]);
   return { products, meta: { page, limit, total, pages: Math.ceil(total / limit), lowStockCount, lowStockAt: LOW_STOCK } };
 }
 
-export async function getProductById(id) {
-  const product = await Product.findById(id);
+export async function getProductById(id, sellerId) {
+  const product = await Product.findOne({ _id: id, ...ownedBy(sellerId) });
   if (!product) throw new ApiError(404, 'Product not found');
   return product;
 }
 
-export async function deactivateProduct(id) {
-  const product = await Product.findByIdAndUpdate(id, { isActive: false }, { new: true });
+export async function deactivateProduct(id, sellerId) {
+  const product = await Product.findOneAndUpdate({ _id: id, ...ownedBy(sellerId) }, { isActive: false }, { returnDocument: 'after' });
   if (!product) throw new ApiError(404, 'Product not found');
 }

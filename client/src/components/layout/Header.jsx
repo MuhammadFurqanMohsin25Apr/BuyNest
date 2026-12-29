@@ -26,6 +26,7 @@ export default function Header() {
   const account = user ? (
     <>
       {user.role === 'admin' && <Link to="/admin" className="hover:text-moss">Admin</Link>}
+      {user.role === 'seller' && <Link to="/seller" className="hover:text-moss">My shop</Link>}
       <Link to="/orders" className="hover:text-moss">Orders</Link>
       <button type="button" onClick={handleLogout} className="hover:text-moss">Log out</button>
     </>

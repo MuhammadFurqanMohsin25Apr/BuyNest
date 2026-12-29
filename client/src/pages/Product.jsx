@@ -110,6 +110,7 @@ function ProductDetail({ product }) {
         <p className="mt-3 text-2xl">
           <Price price={product.price} compareAtPrice={product.compareAtPrice} />
         </p>
+        <p className="mt-1 text-sm text-bark/70">Sold by {product.seller?.shopName ?? 'BuyNest'}</p>
         <p className="mt-6 max-w-prose leading-relaxed">{product.description}</p>
 
         <fieldset className="mt-8">
