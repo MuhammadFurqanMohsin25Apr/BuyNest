@@ -18,6 +18,7 @@ const userSchema = new mongoose.Schema(
     name: { type: String, required: true, trim: true, maxlength: 60 },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     passwordHash: { type: String, required: true, select: false },
+    googleId: { type: String }, // set for accounts created with Google
     role: { type: String, enum: ['customer', 'seller', 'admin'], default: 'customer' },
     addresses: [addressSchema],
   },
@@ -28,6 +29,7 @@ userSchema.set('toJSON', {
   transform: (_doc, ret) => {
     delete ret.passwordHash;
     delete ret.__v;
+    delete ret.googleId;
     return ret;
   },
 });

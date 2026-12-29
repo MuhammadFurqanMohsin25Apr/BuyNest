@@ -6,7 +6,8 @@ import { createProductSchema, updateProductSchema, listQuerySchema, adminListQue
 import { list, listAll, getById, getOne, create, update, remove } from './product.controller.js';
 
 const router = Router();
-const manage = [protect, restrictTo('admin', 'seller'), attachSeller];
+// listing is the sellers' job; the admin oversees shops and suspends the ones that misbehave
+const manage = [protect, restrictTo('seller'), attachSeller];
 router.get('/', validate(listQuerySchema, 'query'), list);
 router.get('/admin/all', ...manage, validate(adminListQuerySchema, 'query'), listAll);
 router.get('/admin/:id', ...manage, getById);

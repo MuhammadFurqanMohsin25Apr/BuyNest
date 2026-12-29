@@ -133,9 +133,7 @@ function ProductDetail({ product }) {
           <p className="mt-3 text-sm text-rust">Only {variant.stock} left</p>
         )}
 
-        {isAdmin ? (
-          <Link to={`/admin/products/${product._id}`} className="btn btn-outline mt-6 w-full py-3">Edit this product</Link>
-        ) : (
+        {!isAdmin && (
         <div className="mt-6 flex gap-3">
           <label>
             <span className="sr-only">Quantity</span>

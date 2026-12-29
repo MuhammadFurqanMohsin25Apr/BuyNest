@@ -11,6 +11,8 @@ export const registerSchema = z.object({
     .regex(/\d/, 'Must contain a number'),
 });
 
+export const googleSchema = z.object({ credential: z.string().min(20).max(4000) });
+
 export const loginSchema = z.object({
   email: z.email('Enter a valid email address').toLowerCase(),
   password: z.string().min(1, 'Password is required'),

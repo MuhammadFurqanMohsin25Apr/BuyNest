@@ -12,7 +12,7 @@ const NEXT = { pending: ['processing', 'cancelled'], processing: ['shipped', 'ca
 const ACTIONS = { processing: 'Start packing', shipped: 'Mark shipped', delivered: 'Mark delivered', cancelled: 'Cancel order' };
 
 export default function AdminOrders() {
-  useTitle('Admin · Orders');
+  useTitle('Admin · Deliveries');
   const [params, setParams] = useSearchParams();
   const page = Math.max(1, Math.floor(Number(params.get('page'))) || 1);
   const status = Object.hasOwn(STATUS_LABELS, params.get('status') ?? '') ? params.get('status') : '';
@@ -21,7 +21,7 @@ export default function AdminOrders() {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl">Orders</h1>
+        <h1 className="text-3xl">Deliveries</h1>
         <label className="text-sm">
           Status{' '}
           <select value={status} onChange={(e) => setParams(e.target.value ? { status: e.target.value } : {})} className="select min-w-48">

@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { Link, Navigate, useLocation } from 'react-router';
 import Field from '../components/ui/Field.jsx';
+import GoogleButton from '../features/auth/GoogleButton.jsx';
 import { useTitle } from '../hooks/useTitle.js';
 import { useAuthStore } from '../stores/authStore.js';
 
@@ -46,6 +47,7 @@ export default function AuthPage({ mode }) {
           {submit.isPending ? 'One moment…' : isRegister ? 'Create account' : 'Log in'}
         </button>
       </form>
+      <GoogleButton />
 
       <p className="mt-6 border-t border-line pt-4 text-sm">
         {isRegister ? 'Already have an account? ' : 'New here? '}

@@ -36,6 +36,12 @@ export default function AdminSellers() {
                 <p className="text-sm text-bark/70">{s.user?.name} · {s.user?.email} · {s.phone} · {s.city}</p>
                 <p className="mt-1 max-w-prose text-sm">{s.about}</p>
                 <p className="mt-1 text-sm font-semibold">{LABELS[s.status]}</p>
+                {s.status !== 'pending' && (
+                  <p className="mt-1 text-sm tabular-nums">
+                    {s.stats.products} products · {s.stats.waiting} items to deliver · {s.stats.delivered} delivered ·{' '}
+                    {s.stats.rating ? `${s.stats.rating} stars from ${s.stats.reviews}` : 'no reviews yet'}
+                  </p>
+                )}
               </div>
               <div className="flex gap-3">
                 {s.status !== 'approved' && (

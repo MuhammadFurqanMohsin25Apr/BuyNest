@@ -4,7 +4,9 @@ import { useDashboardBase } from '../../features/sellers/useDashboardBase.js';
 export default function AdminLayout() {
   const base = useDashboardBase();
   const admin = base === '/admin';
-  const tabs = [['products', 'Products'], ['orders', 'Orders'], ...(admin ? [['sellers', 'Sellers']] : [])];
+  const tabs = admin
+    ? [['sellers', 'Sellers'], ['orders', 'Deliveries'], ['feedback', 'Feedback']]
+    : [['products', 'Products'], ['orders', 'Orders']];
   const name = admin ? 'Admin' : 'My shop';
 
   return (

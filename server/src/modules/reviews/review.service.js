@@ -19,6 +19,14 @@ export async function listReviews(product) {
   return reviews.map(publicReview);
 }
 
+// admin: the latest feedback across every shop
+export const listAllReviews = () =>
+  Review.find()
+    .sort({ createdAt: -1 })
+    .limit(100)
+    .populate('user', 'name email')
+    .populate({ path: 'product', select: 'title slug seller', populate: { path: 'seller', select: 'shopName' } });
+
 export const listMyReviews = (userId) => Review.find({ user: userId }).select('product rating comment');
 
 // Recounted from the reviews themselves, so the numbers can never drift.

@@ -47,6 +47,7 @@ export const useAuthStore = create((set) => {
     },
     login: (credentials) => authenticate('/auth/login', credentials),
     register: (details) => authenticate('/auth/register', details),
+    google: (credential) => authenticate('/auth/google', { credential }),
     async logout() {
       await api('/auth/logout', { method: 'POST' });
       signedOut();

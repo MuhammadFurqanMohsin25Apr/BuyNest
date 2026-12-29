@@ -1,5 +1,6 @@
 import { Seller } from './seller.model.js';
 import { User } from '../users/user.model.js';
+import { Order } from '../orders/order.model.js';
 import { Product } from '../products/product.model.js';
 import { ApiError } from '../../utils/ApiError.js';
 
@@ -15,8 +16,49 @@ export async function apply(userId, data) {
   return existing.save();
 }
 
-export const listSellers = (status) =>
-  Seller.find(status ? { status } : {}).sort({ createdAt: -1 }).limit(200).populate('user', 'name email');
+// how each shop is doing: what it lists, what is still to be delivered, what buyers say
+async function shopStats(ids) {
+  const [products, items] = await Promise.all([
+    Product.aggregate([
+      { $match: { seller: { $in: ids } } },
+      { $group: {
+        _id: '$seller',
+        products: { $sum: 1 },
+        reviews: { $sum: '$ratingCount' },
+        stars: { $sum: { $multiply: ['$ratingAvg', '$ratingCount'] } },
+      } },
+    ]),
+    Order.aggregate([
+      { $match: { 'items.seller': { $in: ids }, status: { $ne: 'cancelled' } } },
+      // an unpaid card order is not waiting on the seller yet
+      { $match: { $or: [{ paymentMethod: 'cod' }, { paymentStatus: { $ne: 'unpaid' } }] } },
+      { $unwind: '$items' },
+      { $match: { 'items.seller': { $in: ids } } },
+      { $group: {
+        _id: '$items.seller',
+        delivered: { $sum: { $cond: [{ $eq: ['$items.status', 'delivered'] }, 1, 0] } },
+        waiting: { $sum: { $cond: [{ $eq: ['$items.status', 'delivered'] }, 0, 1] } },
+      } },
+    ]),
+  ]);
+  return (id) => {
+    const p = products.find((x) => x._id.equals(id));
+    const o = items.find((x) => x._id.equals(id));
+    return {
+      products: p?.products ?? 0,
+      reviews: p?.reviews ?? 0,
+      rating: p?.reviews ? Math.round((p.stars / p.reviews) * 10) / 10 : null,
+      delivered: o?.delivered ?? 0,
+      waiting: o?.waiting ?? 0,
+    };
+  };
+}
+
+export async function listSellers(status) {
+  const sellers = await Seller.find(status ? { status } : {}).sort({ createdAt: -1 }).limit(200).populate('user', 'name email');
+  const statsFor = await shopStats(sellers.map((s) => s._id));
+  return sellers.map((s) => ({ ...s.toJSON(), stats: statsFor(s._id) }));
+}
 
 export async function setStatus(sellerId, status) {
   const seller = await Seller.findByIdAndUpdate(sellerId, { status }, { returnDocument: 'after' });
