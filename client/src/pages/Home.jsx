@@ -4,6 +4,7 @@ import CategoryMosaic from '../features/catalog/CategoryMosaic.jsx';
 import ProductGrid, { GridSkeleton } from '../features/catalog/ProductGrid.jsx';
 import { useProduct, useProducts } from '../features/catalog/useProducts.js';
 import { useTitle } from '../hooks/useTitle.js';
+import { useAuthStore } from '../stores/authStore.js';
 import { sized, srcSet } from '../lib/image.js';
 
 const HERO = 'everyday-backpack-18l';
@@ -11,6 +12,7 @@ const HERO_SMALL = 'double-wall-glass-mugs-set-of-2';
 
 export default function Home() {
   useTitle();
+  const canSell = useAuthStore((s) => !s.user || s.user.role === 'customer');
   const newest = useProducts({ limit: 8 });
   // the hero still reads fine if either product is gone
   const big = useProduct(HERO).data?.product;
@@ -65,6 +67,16 @@ export default function Home() {
         <h2 className="mb-8 text-3xl sm:text-4xl">Five shelves, nothing extra</h2>
         <CategoryMosaic />
       </section>
+
+      {canSell && (
+        <section className="mt-24 flex flex-wrap items-center justify-between gap-6 border-y border-line py-10">
+          <div>
+            <h2 className="text-3xl sm:text-4xl">Make something good? Sell it here.</h2>
+            <p className="mt-3 max-w-xl">Apply for a shop, list your products once approved, and send your own orders.</p>
+          </div>
+          <Link to="/sell" className="btn btn-primary px-8 py-4">Become a seller</Link>
+        </section>
+      )}
     </>
   );
 }

@@ -23,6 +23,9 @@ export default function Header() {
     logout().catch((err) => setLogoutError(err.message));
   };
 
+  // shoppers and visitors can open a shop; sellers have one, and the admin reviews them
+  const canSell = !user || user.role === 'customer';
+
   const account = user ? (
     <>
       {user.role === 'admin' && <Link to="/admin" className="hover:text-moss">Admin</Link>}
@@ -35,7 +38,12 @@ export default function Header() {
   );
   return (
     <header className="border-b border-line">
-      <p className="bg-moss px-4 py-1.5 text-center text-sm text-oat">Free delivery on orders over {formatPrice(FREE_SHIPPING_OVER)} · Cash on delivery available</p>
+      <div className="bg-moss px-4 py-1.5 text-sm text-oat">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-6 gap-y-1 sm:justify-between sm:px-4">
+          <p>Free delivery on orders over {formatPrice(FREE_SHIPPING_OVER)} · Cash on delivery available</p>
+          {canSell && <Link to="/sell" className="hidden rounded-md bg-oat px-3 py-0.5 font-semibold text-moss hover:bg-line md:block">Sell on BuyNest</Link>}
+        </div>
+      </div>
 
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 gap-y-3 px-5 py-4 sm:px-8">
         <button
@@ -83,6 +91,7 @@ export default function Header() {
               <li key={c._id}><Link to={`/shop?category=${c.slug}`}>{c.name}</Link></li>
             ))}
           </ul>
+          {canSell && <Link to="/sell" className="btn btn-primary mt-4 w-full">Sell on BuyNest</Link>}
           <div className="mt-4 flex gap-5 border-t border-line pt-4">{account}</div>
         </nav>
       )}
