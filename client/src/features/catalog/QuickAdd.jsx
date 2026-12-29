@@ -8,7 +8,9 @@ export default function QuickAdd({ product }) {
   const { add } = useCart();
   const openCart = useUiStore((s) => s.openCart);
   const checkingSession = useAuthStore((s) => s.status === 'loading');
+  const isAdmin = useAuthStore((s) => s.user?.role === 'admin');
   const style = 'btn btn-outline mt-3 w-full py-1.5 text-sm';
+  if (isAdmin) return null;
 
   if (product.variants.length > 1) {
     return <Link to={`/product/${product.slug}`} className={style}>Choose options<span className="sr-only"> for {product.title}</span></Link>;

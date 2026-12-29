@@ -6,6 +6,7 @@ import { connectDB } from './config/db.js';
 import { User } from './modules/users/user.model.js';
 import { Category } from './modules/categories/category.model.js';
 import { Product } from './modules/products/product.model.js';
+import { Review } from './modules/reviews/review.model.js';
 import { categories, products } from './seedData.js';
 import { photoUrls } from './seedPhotos.js';
 
@@ -18,7 +19,7 @@ const slug = (s) => slugify(s, { lower: true, strict: true });
 
 await connectDB();
 
-await Promise.all([Product.deleteMany({}), Category.deleteMany({})]);
+await Promise.all([Product.deleteMany({}), Category.deleteMany({}), Review.deleteMany({})]);
 await Promise.all([Product.syncIndexes(), Category.syncIndexes()]);
 
 const cats = await Category.insertMany(categories.map((c) => ({ ...c, slug: slug(c.name) })));
@@ -36,8 +37,6 @@ await Product.insertMany(
       images: photoUrls(s),
       category: catId[p.cat],
       variants: p.variants.map((v) => ({ sku: `${s}-${slug(v.label)}`, label: v.label, stock: v.stock })),
-      ratingAvg: +(3.8 + Math.random() * 1.1).toFixed(1),
-      ratingCount: Math.floor(5 + Math.random() * 60),
     };
   })
 );

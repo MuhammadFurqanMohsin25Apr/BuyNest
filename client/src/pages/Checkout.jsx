@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { Link, useNavigate } from 'react-router';
+import { Link, Navigate, useNavigate } from 'react-router';
 import { api } from '../api/client.js';
 import ErrorMessage from '../components/ui/ErrorMessage.jsx';
 import Field from '../components/ui/Field.jsx';
@@ -17,6 +17,11 @@ const METHODS = [
 ];
 
 export default function Checkout() {
+  const isAdmin = useAuthStore((s) => s.user?.role === 'admin');
+  return isAdmin ? <Navigate to="/admin" replace /> : <CheckoutForm />;
+}
+
+function CheckoutForm() {
   useTitle('Checkout');
   const user = useAuthStore((s) => s.user);
   const { cart, error, refetch, setQty, remove, busy } = useCart();
@@ -124,11 +129,6 @@ export default function Checkout() {
             <div className="flex justify-between"><dt>Shipping</dt><dd>{cart.shipping ? formatPrice(cart.shipping) : 'Free'}</dd></div>
             <div className="flex justify-between pt-1 text-lg font-semibold"><dt>Total</dt><dd>{formatPrice(cart.total)}</dd></div>
           </dl>
-          {method === 'stripe' && (
-            <p className="mt-6 border border-line p-3 text-sm">
-              Demo store: use card 4242 4242 4242 4242, any future date and any CVC.
-            </p>
-          )}
         </section>
       </div>
     </>

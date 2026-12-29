@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { sized, srcSet } from '../../lib/image.js';
+import Stars from '../reviews/Stars.jsx';
 import Price from './Price.jsx';
 import QuickAdd from './QuickAdd.jsx';
 
@@ -41,7 +42,8 @@ export default function ProductCard({ product, priority = false }) {
       {product.category?.name && (
         <p className="mt-4 text-xs font-medium uppercase tracking-widest text-moss">{product.category.name}</p>
       )}
-      <h3 className="mt-1 text-lg leading-snug group-hover:underline">{product.title}</h3>
+      <h3 className="mt-1 text-lg leading-snug group-hover:text-moss">{product.title}</h3>
+      {product.ratingCount > 0 && <Stars value={product.ratingAvg} count={product.ratingCount} className="mt-1 text-sm" />}
       <p className="mt-1">
         <Price price={product.price} compareAtPrice={product.compareAtPrice} />
       </p>

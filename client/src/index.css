@@ -159,6 +159,39 @@
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  /* new page content eases in */
+  main > * {
+    transition:
+      opacity 0.35s ease-out,
+      translate 0.35s ease-out;
+    @starting-style {
+      opacity: 0;
+      translate: 0 0.5rem;
+    }
+  }
+  /* dropdown lists open softly */
+  @supports (appearance: base-select) {
+    ::picker(select) {
+      transition:
+        opacity 0.15s ease-out,
+        translate 0.15s ease-out,
+        display 0.15s allow-discrete,
+        overlay 0.15s allow-discrete;
+      opacity: 0;
+      translate: 0 -0.25rem;
+    }
+    select:open::picker(select) {
+      opacity: 1;
+      translate: 0;
+      @starting-style {
+        opacity: 0;
+        translate: 0 -0.25rem;
+      }
+    }
+  }
+}
+
 /* cart drawer: slides in from the right, stays still for people who prefer less motion */
 .cart-drawer::backdrop {
   background: rgb(43 33 24 / 0.4);
@@ -167,9 +200,15 @@ html:has(.cart-drawer[open]) {
   overflow: hidden;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .cart-drawer {
+    translate: 100%;
+    transition:
+      translate 0.25s ease-out,
+      display 0.25s allow-discrete,
+      overlay 0.25s allow-discrete;
+  }
   .cart-drawer[open] {
     translate: 0;
-    transition: translate 0.25s ease-out;
     @starting-style {
       translate: 100%;
     }

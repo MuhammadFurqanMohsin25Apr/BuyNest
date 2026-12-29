@@ -16,17 +16,17 @@ export default function Footer() {
           </p>
         </div>
         <FooterColumn title="Shop">
-          <li><Link to="/shop" className="hover:underline">All products</Link></li>
+          <li><Link to="/shop" className="hover:text-terracotta">All products</Link></li>
           {categories.map((c) => (
             <li key={c._id}>
-              <Link to={`/shop?category=${c.slug}`} className="hover:underline">{c.name}</Link>
+              <Link to={`/shop?category=${c.slug}`} className="hover:text-terracotta">{c.name}</Link>
             </li>
           ))}
         </FooterColumn>
         <FooterColumn title="Your account">
-          <li><Link to="/login" className="hover:underline">Log in</Link></li>
-          <li><Link to="/register" className="hover:underline">Create account</Link></li>
-          <li><Link to="/orders" className="hover:underline">Your orders</Link></li>
+          <li><Link to="/login" className="hover:text-terracotta">Log in</Link></li>
+          <li><Link to="/register" className="hover:text-terracotta">Create account</Link></li>
+          <li><Link to="/orders" className="hover:text-terracotta">Your orders</Link></li>
         </FooterColumn>
         <FooterColumn title="Good to know">
           <li>Free delivery over {formatPrice(FREE_SHIPPING_OVER)}</li>

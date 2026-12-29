@@ -17,7 +17,7 @@ export default function CartLine({ line, busy, onQty, onRemove, onNavigate }) {
       <img src={sized(line.image, 160)} alt="" className="aspect-[9/11] w-20 shrink-0 bg-line object-cover" />
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-3">
-          <Link to={`/product/${line.slug}`} onClick={onNavigate} className="font-display leading-snug hover:underline">
+          <Link to={`/product/${line.slug}`} onClick={onNavigate} className="font-display leading-snug hover:text-moss">
             {line.title}
           </Link>
           <span className="shrink-0 tabular-nums">{formatPrice(line.lineTotal)}</span>

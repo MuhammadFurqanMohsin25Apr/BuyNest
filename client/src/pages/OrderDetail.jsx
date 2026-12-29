@@ -3,6 +3,8 @@ import { useMutation } from '@tanstack/react-query';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router';
 import ErrorMessage from '../components/ui/ErrorMessage.jsx';
 import { formatDate, paymentLabel, STATUS_LABELS } from '../features/orders/labels.js';
+import RateItem from '../features/reviews/RateItem.jsx';
+import { useMyReviews } from '../features/reviews/useReviews.js';
 import OrderProgress from '../features/orders/OrderProgress.jsx';
 import { createPaymentUrl, useCancelOrder, useOrder } from '../features/orders/useOrders.js';
 import { useTitle } from '../hooks/useTitle.js';
@@ -23,6 +25,8 @@ function Order({ id }) {
   const { data: order, error, isPending, refetch } = useOrder(id, { confirming: returned === 'success' });
   useTitle(order?.orderNumber);
 
+  const delivered = order?.status === 'delivered';
+  const { data: myReviews } = useMyReviews(delivered);
   const [confirmingCancel, setConfirmingCancel] = useState(false);
   const cancel = useCancelOrder(id);
   const pay = useMutation({
@@ -65,6 +69,7 @@ function Order({ id }) {
         {formatDate(order.createdAt)} · {STATUS_LABELS[order.status]} · {paymentLabel(order)}
       </p>
       <OrderProgress order={order} />
+      {delivered && <p className="mt-6 border-l-2 border-moss pl-4 text-lg">Delivered. How was it? Rate your items below.</p>}
       {notice && <p role="status" className="mt-6 border-l-2 border-moss pl-4 text-lg">{notice}</p>}
       {state?.payError && unpaidOnline && <p role="alert" className="mt-3 text-rust">{state.payError}</p>}
 
@@ -103,6 +108,10 @@ function Order({ id }) {
                 <div className="flex-1">
                   <p className="font-display">{item.title}</p>
                   <p className="text-sm text-bark/70">{item.variantLabel} · {item.qty} × {formatPrice(item.unitPrice)}</p>
+                  {/* one form per product, even if it was bought in two options */}
+                  {delivered && myReviews && order.items.findIndex((i) => i.product === item.product) === order.items.indexOf(item) && (
+                    <RateItem productId={item.product} title={item.title} existing={myReviews.find((r) => r.product === item.product)} />
+                  )}
                 </div>
                 <span className="tabular-nums">{formatPrice(item.lineTotal)}</span>
               </li>

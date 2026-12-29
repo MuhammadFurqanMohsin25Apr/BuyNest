@@ -53,7 +53,7 @@ export async function getProductBySlug(slug) {
     isActive: true,
   })
     .limit(4)
-    .select('title slug price compareAtPrice images variants'); // variants are needed for inStock
+    .select('title slug price compareAtPrice images variants ratingAvg ratingCount'); // variants are needed for inStock
   return { product, related };
 }
 

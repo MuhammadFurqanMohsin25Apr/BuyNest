@@ -25,12 +25,12 @@ export default function Header() {
 
   const account = user ? (
     <>
-      {user.role === 'admin' && <Link to="/admin" className="hover:underline">Admin</Link>}
-      <Link to="/orders" className="hover:underline">Orders</Link>
-      <button type="button" onClick={handleLogout} className="hover:underline">Log out</button>
+      {user.role === 'admin' && <Link to="/admin" className="hover:text-moss">Admin</Link>}
+      <Link to="/orders" className="hover:text-moss">Orders</Link>
+      <button type="button" onClick={handleLogout} className="hover:text-moss">Log out</button>
     </>
   ) : (
-    <Link to="/login" className="hover:underline">Log in</Link>
+    <Link to="/login" className="hover:text-moss">Log in</Link>
   );
   return (
     <header className="border-b border-line">
@@ -53,9 +53,11 @@ export default function Header() {
         </div>
         <div className="ml-auto flex items-center gap-6">
           <div className="hidden items-center gap-6 md:flex">{account}</div>
-          <button type="button" onClick={openCart} className="btn btn-outline px-4 py-1.5 font-normal">
-            <span>Cart <span className="tabular-nums">({count})</span></span>
-          </button>
+          {user?.role !== 'admin' && (
+            <button type="button" onClick={openCart} className="btn btn-outline px-4 py-1.5 font-normal">
+              <span>Cart <span className="tabular-nums">({count})</span></span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -63,10 +65,10 @@ export default function Header() {
 
       <nav aria-label="Categories" className="hidden border-t border-line md:block">
         <ul className="mx-auto flex max-w-7xl flex-wrap justify-center gap-x-10 gap-y-1 px-8 py-2.5 text-sm">
-          <li><Link to="/shop" className="font-semibold hover:text-moss hover:underline">Shop all</Link></li>
+          <li><Link to="/shop" className="font-semibold hover:text-moss">Shop all</Link></li>
           {categories.map((c) => (
             <li key={c._id}>
-              <Link to={`/shop?category=${c.slug}`} className="hover:text-moss hover:underline">{c.name}</Link>
+              <Link to={`/shop?category=${c.slug}`} className="hover:text-moss">{c.name}</Link>
             </li>
           ))}
         </ul>

@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router';
 import ErrorMessage from '../components/ui/ErrorMessage.jsx';
 import { useCart } from '../features/cart/useCart.js';
 import Price from '../features/catalog/Price.jsx';
+import ProductReviews from '../features/reviews/ProductReviews.jsx';
+import Stars from '../features/reviews/Stars.jsx';
 import ProductGrid from '../features/catalog/ProductGrid.jsx';
 import { useProduct } from '../features/catalog/useProducts.js';
 import { useTitle } from '../hooks/useTitle.js';
@@ -27,6 +29,7 @@ export default function Product() {
     <>
       {/* the key resets gallery, variant and quantity when moving to another product */}
       <ProductDetail key={product._id} product={product} />
+      <ProductReviews product={product} />
       {related.length > 0 && (
         <section className="mt-24 border-t border-line pt-10">
           <h2 className="mb-8 text-3xl">More from {product.category.name}</h2>
@@ -44,6 +47,7 @@ function ProductDetail({ product }) {
   const { cart, add } = useCart();
   const openCart = useUiStore((s) => s.openCart);
   const checkingSession = useAuthStore((s) => s.status === 'loading');
+  const isAdmin = useAuthStore((s) => s.user?.role === 'admin');
 
   const variant = product.variants.find((v) => v.sku === sku);
   const inCart = cart?.items.find((i) => i.productId === product._id && i.sku === sku)?.qty ?? 0;
@@ -62,9 +66,9 @@ function ProductDetail({ product }) {
     <>
     <nav aria-label="Breadcrumb" className="mb-6 text-sm text-bark/70">
       <ol className="flex flex-wrap items-center gap-2">
-        <li><Link to="/" className="hover:underline">Home</Link></li>
+        <li><Link to="/" className="hover:text-moss">Home</Link></li>
         <li aria-hidden="true">/</li>
-        <li><Link to={`/shop?category=${product.category.slug}`} className="hover:underline">{product.category.name}</Link></li>
+        <li><Link to={`/shop?category=${product.category.slug}`} className="hover:text-moss">{product.category.name}</Link></li>
         <li aria-hidden="true">/</li>
         <li aria-current="page" className="text-bark">{product.title}</li>
       </ol>
@@ -100,6 +104,9 @@ function ProductDetail({ product }) {
 
       <div className="md:pt-4">
         <h1 className="text-4xl leading-tight">{product.title}</h1>
+        {product.ratingCount > 0 && (
+          <a href="#reviews" className="mt-2 inline-block text-sm"><Stars value={product.ratingAvg} count={product.ratingCount} /></a>
+        )}
         <p className="mt-3 text-2xl">
           <Price price={product.price} compareAtPrice={product.compareAtPrice} />
         </p>
@@ -125,6 +132,9 @@ function ProductDetail({ product }) {
           <p className="mt-3 text-sm text-rust">Only {variant.stock} left</p>
         )}
 
+        {isAdmin ? (
+          <Link to={`/admin/products/${product._id}`} className="btn btn-outline mt-6 w-full py-3">Edit this product</Link>
+        ) : (
         <div className="mt-6 flex gap-3">
           <label>
             <span className="sr-only">Quantity</span>
@@ -148,6 +158,7 @@ function ProductDetail({ product }) {
             {label}
           </button>
         </div>
+        )}
         {add.error && <p role="alert" className="mt-3 text-sm text-rust">{add.error.message}</p>}
 
         <dl className="mt-8 divide-y divide-line border-y border-line text-sm">
