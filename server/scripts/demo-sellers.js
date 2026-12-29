@@ -21,6 +21,9 @@ const SHOPS = [
     about: 'Stationery, tech accessories and bags for working days.', categories: ['desk-and-stationery', 'tech-accessories', 'bags-and-carry'] },
 ];
 
+// a generated password would be lost unless it is shown once
+if (!process.env.DEMO_SELLER_PASSWORD) console.log(`Password for new seller accounts: ${password}`);
+
 await mongoose.connect(env.MONGO_URI);
 for (const shop of SHOPS) {
   let user = await User.findOne({ email: shop.email });
